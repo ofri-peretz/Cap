@@ -16,23 +16,14 @@ function NewProfile($name, $extra = "", $server = "https://cap.so") {
 function KillAll { Get-Process cap-gpui -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3 }
 
 function Launch($dir, $argsList = @(), $envs = @{}) {
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $App
-    foreach ($a in $argsList) { $psi.ArgumentList.Add($a) }
-    $psi.UseShellExecute = $false
-    $psi.Environment["CAP_GPUI_APP_DATA_DIR"] = $dir
-    $psi.Environment["CAP_GPUI_RECORDINGS_DIR"] = "$dir\recordings"
-    $psi.Environment["CAP_GPUI_LOG_DIR"] = "$dir\logs"
-    $psi.Environment["CAP_GPUI_NO_TRAY"] = "1"
-    $psi.Environment["RUST_LOG"] = "cap_gpui=info"
-    foreach ($k in $envs.Keys) { $psi.Environment[$k] = $envs[$k] }
-    $psi.RedirectStandardError = $true
-    $psi.RedirectStandardOutput = $true
-    $p = [System.Diagnostics.Process]::Start($psi)
-    $log = "$dir\app.log"
-    $p.add_OutputDataReceived({ param($s, $e) if ($e.Data) { [IO.File]::AppendAllText($log, $e.Data + "`n") } }.GetNewClosure())
-    $p.add_ErrorDataReceived({ param($s, $e) if ($e.Data) { [IO.File]::AppendAllText($log, $e.Data + "`n") } }.GetNewClosure())
-    $p.BeginOutputReadLine(); $p.BeginErrorReadLine()
+    $vars = @{ CAP_GPUI_APP_DATA_DIR = $dir; CAP_GPUI_RECORDINGS_DIR = "$dir\recordings"; CAP_GPUI_LOG_DIR = "$dir\logs"; CAP_GPUI_NO_TRAY = "1"; RUST_LOG = "cap_gpui=info"; CAP_GPUI_AUTO_SETTINGS = "" }
+    foreach ($k in $envs.Keys) { $vars[$k] = $envs[$k] }
+    foreach ($k in $vars.Keys) { Set-Item "env:$k" $vars[$k] }
+    $n = Get-Random
+    $sp = @{ FilePath = $App; PassThru = $true; RedirectStandardOutput = "$dir\out-$n.log"; RedirectStandardError = "$dir\err-$n.log" }
+    if ($argsList.Count -gt 0) { $sp.ArgumentList = $argsList | ForEach-Object { '"' + $_ + '"' } }
+    $p = Start-Process @sp
+    foreach ($k in $vars.Keys) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
     return $p
 }
 
@@ -52,7 +43,7 @@ function ActionLink($obj) {
     return "cap-desktop://action?value=" + [Uri]::EscapeDataString($json)
 }
 
-function AppLog($dir, $pattern) { if (Test-Path "$dir\app.log") { Select-String -Path "$dir\app.log" -Pattern $pattern -SimpleMatch | Select-Object -Last 1 | ForEach-Object { $_.Line -replace '\x1b\[[0-9;]*m', '' } } }
+function AppLog($dir, $pattern) { Get-ChildItem "$dir\*.log" -ErrorAction SilentlyContinue | Select-String -Pattern $pattern -SimpleMatch | Select-Object -Last 1 | ForEach-Object { $_.Line -replace '\x1b\[[0-9;]*m', '' } }
 
 function Windows($procIds) {
     $list = @()
