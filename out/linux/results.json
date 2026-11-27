@@ -1,0 +1,1772 @@
+{
+  "os": "Linux",
+  "flows": {
+    "ux": {
+      "v062": [
+        {
+          "what": "settings general light",
+          "shot": "shots/ux-settings-general-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality light",
+          "shot": "shots/ux-settings-quality-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys light",
+          "shot": "shots/ux-settings-hotkeys-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings light",
+          "shot": "shots/ux-settings-recordings-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots light",
+          "shot": "shots/ux-settings-screenshots-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations light",
+          "shot": "shots/ux-settings-automations-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription light",
+          "shot": "shots/ux-settings-transcription-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations light",
+          "shot": "shots/ux-settings-integrations-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental light",
+          "shot": "shots/ux-settings-experimental-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license light",
+          "shot": "shots/ux-settings-license-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback light",
+          "shot": "shots/ux-settings-feedback-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog light",
+          "shot": "shots/ux-settings-changelog-light-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "mode select light",
+          "shot": "shots/ux-mode-light-v062.png"
+        },
+        {
+          "what": "settings general dark",
+          "shot": "shots/ux-settings-general-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality dark",
+          "shot": "shots/ux-settings-quality-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys dark",
+          "shot": "shots/ux-settings-hotkeys-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings dark",
+          "shot": "shots/ux-settings-recordings-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots dark",
+          "shot": "shots/ux-settings-screenshots-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations dark",
+          "shot": "shots/ux-settings-automations-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription dark",
+          "shot": "shots/ux-settings-transcription-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations dark",
+          "shot": "shots/ux-settings-integrations-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental dark",
+          "shot": "shots/ux-settings-experimental-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license dark",
+          "shot": "shots/ux-settings-license-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback dark",
+          "shot": "shots/ux-settings-feedback-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog dark",
+          "shot": "shots/ux-settings-changelog-dark-v062.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "mode select dark",
+          "shot": "shots/ux-mode-dark-v062.png"
+        },
+        {
+          "what": "editor editor light",
+          "shot": "shots/ux-editor-editor-light-v062.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export light",
+          "shot": "shots/ux-editor-export-light-v062.png",
+          "log_errors": [
+            "2026-11-27T09:46:21.848018Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=26426 started=2026-11-27T09:46:14.376Z version=0.6.2"
+          ]
+        },
+        {
+          "what": "editor export-link light",
+          "shot": "shots/ux-editor-export-link-light-v062.png",
+          "log_errors": [
+            "2026-11-27T09:46:29.314925Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=26668 started=2026-11-27T09:46:21.848Z version=0.6.2"
+          ]
+        },
+        {
+          "what": "editor captions light",
+          "shot": "shots/ux-editor-captions-light-v062.png",
+          "log_errors": [
+            "2026-11-27T09:46:36.792810Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=26985 started=2026-11-27T09:46:29.314Z version=0.6.2"
+          ]
+        },
+        {
+          "what": "editor editor dark",
+          "shot": "shots/ux-editor-editor-dark-v062.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export dark",
+          "shot": "shots/ux-editor-export-dark-v062.png",
+          "log_errors": [
+            "2026-11-27T09:46:51.711980Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=27545 started=2026-11-27T09:46:44.251Z version=0.6.2"
+          ]
+        },
+        {
+          "what": "editor export-link dark",
+          "shot": "shots/ux-editor-export-link-dark-v062.png",
+          "log_errors": [
+            "2026-11-27T09:46:59.158169Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=27789 started=2026-11-27T09:46:51.712Z version=0.6.2"
+          ]
+        },
+        {
+          "what": "editor captions dark",
+          "shot": "shots/ux-editor-captions-dark-v062.png",
+          "log_errors": [
+            "2026-11-27T09:47:06.614049Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=28108 started=2026-11-27T09:46:59.158Z version=0.6.2"
+          ]
+        }
+      ],
+      "base": [
+        {
+          "what": "settings general light",
+          "shot": "shots/ux-settings-general-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality light",
+          "shot": "shots/ux-settings-quality-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys light",
+          "shot": "shots/ux-settings-hotkeys-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings light",
+          "shot": "shots/ux-settings-recordings-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots light",
+          "shot": "shots/ux-settings-screenshots-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations light",
+          "shot": "shots/ux-settings-automations-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription light",
+          "shot": "shots/ux-settings-transcription-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations light",
+          "shot": "shots/ux-settings-integrations-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental light",
+          "shot": "shots/ux-settings-experimental-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license light",
+          "shot": "shots/ux-settings-license-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback light",
+          "shot": "shots/ux-settings-feedback-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog light",
+          "shot": "shots/ux-settings-changelog-light-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "mode select light",
+          "shot": "shots/ux-mode-light-base.png"
+        },
+        {
+          "what": "settings general dark",
+          "shot": "shots/ux-settings-general-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality dark",
+          "shot": "shots/ux-settings-quality-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys dark",
+          "shot": "shots/ux-settings-hotkeys-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings dark",
+          "shot": "shots/ux-settings-recordings-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots dark",
+          "shot": "shots/ux-settings-screenshots-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations dark",
+          "shot": "shots/ux-settings-automations-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription dark",
+          "shot": "shots/ux-settings-transcription-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations dark",
+          "shot": "shots/ux-settings-integrations-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental dark",
+          "shot": "shots/ux-settings-experimental-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license dark",
+          "shot": "shots/ux-settings-license-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback dark",
+          "shot": "shots/ux-settings-feedback-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog dark",
+          "shot": "shots/ux-settings-changelog-dark-base.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "mode select dark",
+          "shot": "shots/ux-mode-dark-base.png"
+        },
+        {
+          "what": "editor editor light",
+          "shot": "shots/ux-editor-editor-light-base.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export light",
+          "shot": "shots/ux-editor-export-light-base.png",
+          "log_errors": [
+            "2026-11-27T09:47:41.212452Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=29016 started=2026-11-27T09:47:33.766Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor export-link light",
+          "shot": "shots/ux-editor-export-link-light-base.png",
+          "log_errors": [
+            "2026-11-27T09:47:48.657805Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=29262 started=2026-11-27T09:47:41.212Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor captions light",
+          "shot": "shots/ux-editor-captions-light-base.png",
+          "log_errors": [
+            "2026-11-27T09:47:56.105715Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=29581 started=2026-11-27T09:47:48.657Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor editor dark",
+          "shot": "shots/ux-editor-editor-dark-base.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export dark",
+          "shot": "shots/ux-editor-export-dark-base.png",
+          "log_errors": [
+            "2026-11-27T09:48:11.018220Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=30138 started=2026-11-27T09:48:03.559Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor export-link dark",
+          "shot": "shots/ux-editor-export-link-dark-base.png",
+          "log_errors": [
+            "2026-11-27T09:48:18.470745Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=30380 started=2026-11-27T09:48:11.018Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor captions dark",
+          "shot": "shots/ux-editor-captions-dark-base.png",
+          "log_errors": [
+            "2026-11-27T09:48:25.943827Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=30696 started=2026-11-27T09:48:18.470Z version=0.6.3"
+          ]
+        }
+      ],
+      "head": [
+        {
+          "what": "settings general light",
+          "shot": "shots/ux-settings-general-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality light",
+          "shot": "shots/ux-settings-quality-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys light",
+          "shot": "shots/ux-settings-hotkeys-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings light",
+          "shot": "shots/ux-settings-recordings-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots light",
+          "shot": "shots/ux-settings-screenshots-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations light",
+          "shot": "shots/ux-settings-automations-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription light",
+          "shot": "shots/ux-settings-transcription-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations light",
+          "shot": "shots/ux-settings-integrations-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental light",
+          "shot": "shots/ux-settings-experimental-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license light",
+          "shot": "shots/ux-settings-license-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback light",
+          "shot": "shots/ux-settings-feedback-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog light",
+          "shot": "shots/ux-settings-changelog-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings meetings light",
+          "shot": "shots/ux-settings-meetings-light-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "library home light",
+          "shot": "shots/ux-library-home-light-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "library recordings light",
+          "shot": "shots/ux-library-recordings-light-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "library notes light",
+          "shot": "shots/ux-library-notes-light-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "mode select light",
+          "shot": "shots/ux-mode-light-head.png"
+        },
+        {
+          "what": "settings general dark",
+          "shot": "shots/ux-settings-general-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings quality dark",
+          "shot": "shots/ux-settings-quality-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings hotkeys dark",
+          "shot": "shots/ux-settings-hotkeys-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings recordings dark",
+          "shot": "shots/ux-settings-recordings-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings screenshots dark",
+          "shot": "shots/ux-settings-screenshots-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings automations dark",
+          "shot": "shots/ux-settings-automations-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings transcription dark",
+          "shot": "shots/ux-settings-transcription-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings integrations dark",
+          "shot": "shots/ux-settings-integrations-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings experimental dark",
+          "shot": "shots/ux-settings-experimental-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings license dark",
+          "shot": "shots/ux-settings-license-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings feedback dark",
+          "shot": "shots/ux-settings-feedback-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings changelog dark",
+          "shot": "shots/ux-settings-changelog-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "settings meetings dark",
+          "shot": "shots/ux-settings-meetings-dark-head.png",
+          "windows": [
+            [
+              1138,
+              40,
+              782,
+              775,
+              "Cap Settings"
+            ]
+          ]
+        },
+        {
+          "what": "library home dark",
+          "shot": "shots/ux-library-home-dark-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "library recordings dark",
+          "shot": "shots/ux-library-recordings-dark-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "library notes dark",
+          "shot": "shots/ux-library-notes-dark-head.png",
+          "windows": [
+            [
+              740,
+              40,
+              1180,
+              780,
+              "Cap Library"
+            ]
+          ],
+          "log_errors": []
+        },
+        {
+          "what": "mode select dark",
+          "shot": "shots/ux-mode-dark-head.png"
+        },
+        {
+          "what": "editor editor light",
+          "shot": "shots/ux-editor-editor-light-head.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export light",
+          "shot": "shots/ux-editor-export-light-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:00.573183Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=31617 started=2026-11-27T09:48:53.112Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor export-link light",
+          "shot": "shots/ux-editor-export-link-light-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:08.027875Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=31861 started=2026-11-27T09:49:00.573Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor captions light",
+          "shot": "shots/ux-editor-captions-light-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:15.508987Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=32178 started=2026-11-27T09:49:08.027Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor editor dark",
+          "shot": "shots/ux-editor-editor-dark-head.png",
+          "log_errors": []
+        },
+        {
+          "what": "editor export dark",
+          "shot": "shots/ux-editor-export-dark-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:30.419581Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=32742 started=2026-11-27T09:49:22.960Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor export-link dark",
+          "shot": "shots/ux-editor-export-link-dark-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:37.901790Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=32985 started=2026-11-27T09:49:30.419Z version=0.6.3"
+          ]
+        },
+        {
+          "what": "editor captions dark",
+          "shot": "shots/ux-editor-captions-dark-head.png",
+          "log_errors": [
+            "2026-11-27T09:49:45.359782Z ERROR cap_gpui::crash_capture: the previous Cap session ended without a clean quit previous=pid=33305 started=2026-11-27T09:49:37.901Z version=0.6.3"
+          ]
+        }
+      ]
+    },
+    "memmap": {
+      "v062": [
+        {
+          "round": 0,
+          "rss_mb": 250.0,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 53112,
+            "[heap]": 47668,
+            "[anon]": 29828,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1112,
+            "libavutil.so.59.39.100": 920,
+            "libvulkan_gfxstream.so": 808,
+            "libasound.so.2.0.0": 748,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 484,
+            "libzstd.so.1.5.5": 472,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 316,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 276,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libX11.so.6.4.0": 204,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:49:52.829516Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:49:52.973500Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:49:52.973559Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:49:52.973866Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:49:52.988136Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:49:53.239096Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294400",
+            "2026-11-27T09:49:53.267198Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800000",
+            "2026-11-27T09:49:55.976299Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.453568 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 1,
+          "rss_mb": 249.5,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 52344,
+            "[heap]": 47668,
+            "[anon]": 29880,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 808,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 484,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 304,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 268,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:43.697046Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:43.832472Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:43.832542Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:43.832792Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:43.845972Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:44.096685Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294400",
+            "2026-11-27T09:50:44.124674Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800000",
+            "2026-11-27T09:50:46.837580Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.413677 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 2,
+          "rss_mb": 249.9,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 52600,
+            "[heap]": 47904,
+            "[anon]": 29832,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1380,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 816,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 480,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 320,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 276,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:51:04.038095Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:51:04.177713Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:51:04.177777Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:51:04.178018Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:51:04.191522Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:51:04.442212Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294400",
+            "2026-11-27T09:51:04.469175Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800000",
+            "2026-11-27T09:51:07.181004Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.4480280000000003 renderer_ms=None"
+          ]
+        }
+      ],
+      "base": [
+        {
+          "round": 0,
+          "rss_mb": 242.2,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 54248,
+            "[heap]": 48192,
+            "[anon]": 19988,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 808,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 484,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 320,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 268,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:03.000033Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:03.135741Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:03.135784Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:03.136025Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:03.150842Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:03.401409Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:50:03.427722Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:50:06.140564Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.438608 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 1,
+          "rss_mb": 241.3,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 53992,
+            "[heap]": 47576,
+            "[anon]": 19956,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 808,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 484,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 320,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 268,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:23.361895Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:23.498783Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:23.498824Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:23.499080Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:23.512030Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:23.762804Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:50:23.790511Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:50:26.502289Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.444698 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 2,
+          "rss_mb": 242.0,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "libLLVM.so.20.1": 59136,
+            "cap-gpui": 54312,
+            "[heap]": 47932,
+            "[anon]": 19944,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "libvulkan_lvp.so": 7788,
+            "memfd:allocation": 7756,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 816,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 480,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 328,
+            "libpulse.so.0.24.2": 320,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 272,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:51:14.219195Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:51:14.355073Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:51:14.355115Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:51:14.355416Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:51:14.368249Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:51:14.618906Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:51:14.643666Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:51:17.359994Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.4498979999999997 renderer_ms=None"
+          ]
+        }
+      ],
+      "head": [
+        {
+          "round": 0,
+          "rss_mb": 257.6,
+          "threads": 66,
+          "children": [],
+          "by_mapping_kb": {
+            "cap-gpui": 65784,
+            "libLLVM.so.20.1": 59136,
+            "[heap]": 47796,
+            "[anon]": 24668,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "memfd:allocation": 7796,
+            "libvulkan_lvp.so": 7788,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1396,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 816,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 472,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libjack.so.0.1.0": 332,
+            "libEGL_mesa.so.0.0.0": 320,
+            "libpulse.so.0.24.2": 304,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 272,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:13.181238Z  INFO cap_gpui::startup: Cap starting version=\"0.6.3\" pid=34046 executable=/home/runner/_work/_temp/apps/head/bin/cap-gpui",
+            "2026-11-27T09:50:13.182540Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:13.325223Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:13.325286Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:13.325621Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:13.339490Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:13.590236Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:50:13.612425Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:50:16.328425Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.4701380000000004 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 1,
+          "rss_mb": 253.6,
+          "threads": 65,
+          "children": [],
+          "by_mapping_kb": {
+            "cap-gpui": 65848,
+            "libLLVM.so.20.1": 59136,
+            "[heap]": 48184,
+            "[anon]": 20100,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "memfd:allocation": 7796,
+            "libvulkan_lvp.so": 7788,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1460,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1124,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 808,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 476,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 320,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 268,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:33.527872Z  INFO cap_gpui::startup: Cap starting version=\"0.6.3\" pid=34223 executable=/home/runner/_work/_temp/apps/head/bin/cap-gpui",
+            "2026-11-27T09:50:33.529087Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:33.669066Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:33.669118Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:33.669415Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:33.684674Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:33.935401Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:50:33.956311Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:50:36.671872Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.473758 renderer_ms=None"
+          ]
+        },
+        {
+          "round": 2,
+          "rss_mb": 259.0,
+          "threads": 66,
+          "children": [],
+          "by_mapping_kb": {
+            "cap-gpui": 66744,
+            "libLLVM.so.20.1": 59136,
+            "[heap]": 48212,
+            "[anon]": 24748,
+            "libgallium-25.2.8-0ubuntu0.24.04.5.so": 10064,
+            "memfd:allocation": 7796,
+            "libvulkan_lvp.so": 7788,
+            "libavcodec.so.61.19.100": 3832,
+            "libavfilter.so.10.4.100": 3372,
+            "libvulkan_nouveau.so": 3048,
+            "libvulkan_asahi.so": 2640,
+            "libvulkan_radeon.so": 2480,
+            "libvulkan_intel.so": 2464,
+            "libvulkan_intel_hasvk.so": 2156,
+            "libc.so.6": 1856,
+            "libstdc++.so.6.0.33": 1492,
+            "libdb-5.3.so": 1396,
+            "libcrypto.so.3": 1352,
+            "libvulkan_virtio.so": 1236,
+            "libavutil.so.59.39.100": 920,
+            "libasound.so.2.0.0": 844,
+            "libvulkan_gfxstream.so": 808,
+            "libm.so.6": 644,
+            "libicuuc.so.74.2": 560,
+            "libavformat.so.61.7.100": 528,
+            "libGLdispatch.so.0.0.0": 516,
+            "libvulkan.so.1.3.275": 480,
+            "libpulsecommon-16.1.so": 444,
+            "libpipewire-0.3.so.0.1005.0": 444,
+            "libzstd.so.1.5.5": 408,
+            "libEGL_mesa.so.0.0.0": 336,
+            "libjack.so.0.1.0": 332,
+            "libpulse.so.0.24.2": 312,
+            "libxml2.so.2.9.14": 292,
+            "libxkbcommon.so.0.0.0": 260,
+            "libX11.so.6.4.0": 248,
+            "libssl.so.3": 240,
+            "ld-linux-x86-64.so.2": 232,
+            "libvorbisenc.so.2.0.12": 208,
+            "libsystemd.so.0.38.0": 200
+          },
+          "log_tail": [
+            "2026-11-27T09:50:53.870342Z  INFO cap_gpui::startup: Cap starting version=\"0.6.3\" pid=34401 executable=/home/runner/_work/_temp/apps/head/bin/cap-gpui",
+            "2026-11-27T09:50:53.871522Z  INFO cap_gpui::linux_portal_id: the portals did not take Cap's app id error=ZBus Error: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files attempt=1",
+            "2026-11-27T09:50:54.009456Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0",
+            "2026-11-27T09:50:54.009505Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=false show=true policy=-1",
+            "2026-11-27T09:50:54.009737Z  INFO cap_gpui: main window opened",
+            "2026-11-27T09:50:54.022575Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=2 displays=1 windows=1",
+            "2026-11-27T09:50:54.273187Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=8294464",
+            "2026-11-27T09:50:54.293712Z  INFO cap_recording::sources::screen_capture::linux: X11 capture using MIT-SHM bytes=1800064",
+            "2026-11-27T09:50:57.012288Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=2.4190869999999998 renderer_ms=None"
+          ]
+        }
+      ]
+    }
+  }
+}
