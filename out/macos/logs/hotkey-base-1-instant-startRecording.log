@@ -1,0 +1,14 @@
+2026-11-27T09:04:07.375933Z  INFO cap_gpui::platform::macos_exception_guard: guarded the Touch Bar finder's observation teardown
+2026-11-27T09:04:07.410673Z  INFO cap_gpui::platform::mac: dock icon set from_installed_app=false
+2026-11-27T09:04:07.436446Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0
+2026-11-27T09:04:07.436676Z  INFO cap_gpui::platform::macos_occlusion: installed macOS occlusion shim name=GPUIWindow
+2026-11-27T09:04:07.436726Z  INFO cap_gpui::platform::macos_occlusion: installed macOS occlusion shim name=GPUIPanel
+2026-11-27T09:04:07.436738Z  INFO cap_gpui::platform::mac: installed frame-constraint shim on GPUIWindow
+2026-11-27T09:04:07.436748Z  INFO cap_gpui::platform::mac: installed frame-constraint shim on GPUIPanel
+2026-11-27T09:04:07.437849Z  INFO cap_gpui: main window opened number=264
+2026-11-27T09:04:07.462157Z  INFO cap_gpui: installed main window material kind=Vibrancy
+2026-11-27T09:04:07.527629Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=1 displays=1 windows=1
+2026-11-27T09:04:07.798857Z  INFO cap_gpui::platform::mac: kept the main window's borderless style mask mask=32777
+2026-11-27T09:04:09.579488Z ERROR cap_gpui::hotkeys: CAP_GPUI_AUTO_HOTKEY: unknown action key="startRecording"
+2026-11-27T09:04:10.464918Z  INFO cap_gpui::app_windows: shared wgpu device ready elapsed_ms=14.400042000000001 software=false
+2026-11-27T09:04:10.538258Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=9.246084 renderer_ms=Some(73.261875)
