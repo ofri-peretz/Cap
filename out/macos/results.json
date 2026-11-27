@@ -1,0 +1,160 @@
+{
+  "os": "Darwin",
+  "flows": {
+    "idle60": {
+      "v062": [
+        {
+          "round": 0,
+          "threads_start": 13,
+          "thread_names": null,
+          "cpu_s_60": 0.001,
+          "ctx_switches_60": 23,
+          "threads_end": 10,
+          "rss_mb_end": 83.0,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21,
+          "shot": "shots/idle60-v062.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 12,
+          "thread_names": null,
+          "cpu_s_60": 0.002,
+          "ctx_switches_60": 23,
+          "threads_end": 10,
+          "rss_mb_end": 84.7,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21
+        },
+        {
+          "round": 2,
+          "threads_start": 12,
+          "thread_names": null,
+          "cpu_s_60": 0.003,
+          "ctx_switches_60": 25,
+          "threads_end": 10,
+          "rss_mb_end": 84.5,
+          "rss_mb_drift": 0.3,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21
+        }
+      ],
+      "base": [
+        {
+          "round": 0,
+          "threads_start": 12,
+          "thread_names": null,
+          "cpu_s_60": 0.001,
+          "ctx_switches_60": 20,
+          "threads_end": 10,
+          "rss_mb_end": 86.8,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21,
+          "shot": "shots/idle60-base.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 13,
+          "thread_names": null,
+          "cpu_s_60": 0.003,
+          "ctx_switches_60": 22,
+          "threads_end": 10,
+          "rss_mb_end": 86.6,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21
+        },
+        {
+          "round": 2,
+          "threads_start": 13,
+          "thread_names": null,
+          "cpu_s_60": 0.001,
+          "ctx_switches_60": 24,
+          "threads_end": 10,
+          "rss_mb_end": 85.7,
+          "rss_mb_drift": 0.1,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 21
+        }
+      ],
+      "head": [
+        {
+          "round": 0,
+          "threads_start": 13,
+          "thread_names": null,
+          "cpu_s_60": 0.002,
+          "ctx_switches_60": 26,
+          "threads_end": 10,
+          "rss_mb_end": 89.8,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 22,
+          "shot": "shots/idle60-head.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 13,
+          "thread_names": null,
+          "cpu_s_60": 0.003,
+          "ctx_switches_60": 25,
+          "threads_end": 10,
+          "rss_mb_end": 89.6,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 22
+        },
+        {
+          "round": 2,
+          "threads_start": 12,
+          "thread_names": null,
+          "cpu_s_60": 0.001,
+          "ctx_switches_60": 21,
+          "threads_end": 10,
+          "rss_mb_end": 89.6,
+          "rss_mb_drift": 0.2,
+          "remote_sockets": [],
+          "windows": [
+            " layer=3"
+          ],
+          "notes_log": [],
+          "log_lines": 22
+        }
+      ]
+    }
+  }
+}
