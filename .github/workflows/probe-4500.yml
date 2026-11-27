@@ -1,0 +1,342 @@
+name: Probe 4500 recording limit
+# Throwaway proof run for PR 4500, deleted after use.
+
+on:
+  push:
+    branches: [probe/4500-i]
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: b5c7166d09
+  HEAD_SHA: 7503d47697
+  
+jobs:
+  linux:
+    name: Linux ${{ matrix.side }}
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select side
+        run: |
+          set -euo pipefail
+          case "${{ matrix.side }}" in base) sha=$BASE_SHA ;; head) sha=$HEAD_SHA ;; esac
+          for f in auth controls_window recording session store upload; do
+            git show "$sha:apps/desktop-gpui/src/$f.rs" > "apps/desktop-gpui/src/$f.rs"
+          done
+          python3 -I scripts/probe4500_edit.py . session
+          git diff --stat "$sha" -- apps/desktop-gpui/src
+          grep -c "struct LimitOwner\|fn superseded\|SAVED_PLAN_FETCH\|limit_monitor" apps/desktop-gpui/src/session.rs apps/desktop-gpui/src/auth.rs || true
+
+      - uses: ./.github/actions/install-desktop-deps
+
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-unknown-linux-gnu
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+
+      - name: Run setup
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-unknown-linux-gnu
+
+      - name: Prepare GPUI dependency
+        run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+
+      - name: Build the app and its tests
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --bin cap-gpui --no-run --message-format=json \
+            | python3 -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-message" and m["message"].get("level") == "error":
+                  print(m["message"].get("rendered"), file=sys.stderr)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          test -s "$RUNNER_TEMP/test-binary"
+
+      - name: Cases on Xvfb
+        run: |
+          set -uo pipefail
+          sudo apt-get install -y -qq xvfb x11-utils xdotool dbus pulseaudio pulseaudio-utils libasound2-plugins ffmpeg tesseract-ocr python3-pil >/dev/null
+          pulse_dir=$(mktemp -d)
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
+            -L "module-native-protocol-unix socket=$pulse_dir/native auth-anonymous=1" \
+            -L "module-null-sink sink_name=cap_output" -L "module-always-sink"
+          export PULSE_SERVER="unix:$pulse_dir/native"
+          for _ in $(seq 40); do pactl info >/dev/null 2>&1 && break; sleep 0.25; done
+          pactl set-default-sink cap_output
+          Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+          sleep 1
+          DISPLAY=:78 xmessage -geometry 900x500+200+200 "A window to record" >/dev/null 2>&1 &
+          printf '#!/bin/sh\nffmpeg -nostdin -loglevel error -y -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 "$1"\n' > "$RUNNER_TEMP/shot.sh"
+          printf '#!/bin/sh\nexec python3 -I "%s" "$1" > "$1.log" 2>&1\n' "$GITHUB_WORKSPACE/scripts/probe4500_click.py" > "$RUNNER_TEMP/click.sh"
+          chmod +x "$RUNNER_TEMP/shot.sh" "$RUNNER_TEMP/click.sh"
+          results="$RUNNER_TEMP/results/linux-${{ matrix.side }}"
+          mkdir -p "$results"
+          LOWDISK_DIR="$RUNNER_TEMP/lowdisk"
+          mkdir -p "$LOWDISK_DIR"
+          sudo mount -t tmpfs -o size=3200m,uid=$(id -u),gid=$(id -g) tmpfs "$LOWDISK_DIR"
+          df -m "$LOWDISK_DIR"
+          export LOWDISK_DIR
+          run_case() {
+            name=$1; limit=$2; upgraded=$3; record=$4; shots=$5
+            env -u WAYLAND_DISPLAY DISPLAY=:78 XDG_SESSION_TYPE=x11 \
+              LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/native-deps/lib" \
+              CAP_GPUI_REAL_APP_BIN="$GITHUB_WORKSPACE/apps/desktop-gpui/target/debug/cap-gpui" \
+              CAP_GPUI_REAL_APP_ARTIFACTS="${SANDBOX_DIR:-$RUNNER_TEMP/sandboxes/$name}" \
+              CAP_GPUI_AUTO_OVERLAY=window CAP_GPUI_AUTO_WINDOW=xmessage \
+              PROBE_CASE=$name PROBE_LIMIT=$limit PROBE_UPGRADED=$upgraded PROBE_PAUSE=0 \
+              PROBE_RECORD=$record PROBE_SHOTS=$shots PROBE_OUT="$results/$name" PROBE_SHOT_CMD="$RUNNER_TEMP/shot.sh" \
+              PROBE_SHOW_CONTROLS=1 PROBE_CLICK_CMD="$RUNNER_TEMP/click.sh" \
+              dbus-run-session -- "$(cat "$RUNNER_TEMP/test-binary")" --ignored --exact upload::real_app_tests::probe_4500_recording_limit --nocapture \
+              > "$results/$name.out" 2>&1
+            echo "$name rc=$?"
+            grep PROBE_RESULT "$results/$name.out" | cut -c1-600 || tail -40 "$results/$name.out"
+          }
+          . scripts/probe4500_cases.sh ${{ matrix.side }}
+          cp -r "$LOWDISK_DIR" "$results/lowdisk-sandboxes" 2>/dev/null || true
+
+      - name: Publish results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: cap-probe
+          GIT_AUTHOR_EMAIL: probe@users.noreply.github.com
+          GIT_COMMITTER_NAME: cap-probe
+          GIT_COMMITTER_EMAIL: probe@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/results"
+          find . -name '*.mp4' -size +20M -delete || true
+          git init -q
+          git add -A
+          git commit -q -m "probe 4500 linux ${{ matrix.side }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/probe-results/4500i-linux-${{ matrix.side }}
+
+  windows-build:
+    name: Windows build ${{ matrix.side }}
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    runs-on: blacksmith-8vcpu-windows-2025
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select side
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.side }}" in base) sha=$BASE_SHA ;; head) sha=$HEAD_SHA ;; esac
+          for f in auth controls_window recording session store upload; do
+            git show "$sha:apps/desktop-gpui/src/$f.rs" > "apps/desktop-gpui/src/$f.rs"
+          done
+          python -I scripts/probe4500_edit.py . session
+          git diff --stat "$sha" -- apps/desktop-gpui/src
+
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-pc-windows-msvc
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+
+      - name: Run setup
+        shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+
+      - name: Prepare GPUI dependency
+        shell: bash
+        run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+
+      - name: Build the app and its tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target x86_64-pc-windows-msvc --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --target x86_64-pc-windows-msvc --bin cap-gpui --no-run --message-format=json \
+            | python -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-message" and m["message"].get("level") == "error":
+                  print(m["message"].get("rendered"), file=sys.stderr)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          test -s "$RUNNER_TEMP/test-binary"
+
+      - name: Stage the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage/gpui-windows-shaders"
+          cp apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug/cap-gpui.exe "$stage/"
+          cp "$(cat "$RUNNER_TEMP/test-binary" | tr -d '\r')" "$stage/real-app-tests.exe"
+          zed="$(cd ../zed-cap && pwd -W)"
+          cp ../zed-cap/crates/gpui_windows/src/*.hlsl "$stage/gpui-windows-shaders/"
+          printf '%s' "$GITHUB_WORKSPACE" > "$stage/build-workspace.txt"
+          printf '%s' "$zed" > "$stage/build-zed.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-4500i-windows-${{ matrix.side }}
+          path: ${{ runner.temp }}/stage
+          retention-days: 1
+
+  windows-run:
+    name: Windows run ${{ matrix.side }}
+    needs: windows-build
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: probe-4500i-windows-${{ matrix.side }}
+          path: ${{ runner.temp }}/app
+
+      - name: Put the build's source files back at its paths
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP\app"
+          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
+          New-Item -ItemType Directory -Force $debug | Out-Null
+          Copy-Item "$app\cap-gpui.exe" $debug
+          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
+          if ($workspace -ne $env:GITHUB_WORKSPACE) {
+            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
+            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
+            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
+          }
+          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
+          New-Item -ItemType Directory -Force $shaders | Out-Null
+          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
+          New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Force | Out-Null
+          Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name HideFirstRunExperience -Value 1 -Type DWord
+
+      - name: Small disk for the low-storage cases
+        shell: pwsh
+        run: |
+          $script = @"
+          create vdisk file="C:\probe4500.vhdx" maximum=3200 type=expandable
+          select vdisk file="C:\probe4500.vhdx"
+          attach vdisk
+          create partition primary
+          format fs=ntfs quick label=probe
+          assign letter=R
+          "@
+          $script | Out-File -Encoding ascii "$env:RUNNER_TEMP\vdisk.txt"
+          diskpart /s "$env:RUNNER_TEMP\vdisk.txt"
+          Get-PSDrive R
+
+      - name: OCR tools
+        shell: bash
+        run: |
+          choco install tesseract -y --no-progress > /dev/null
+          choco install ffmpeg -y --no-progress > /dev/null
+          ffprobe -version | head -1
+          ls "/c/Program Files/Tesseract-OCR/tesseract.exe"
+          python -m pip install -q pillow
+
+      - name: Run setup
+        shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+
+      - name: Cases
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$(cygpath "$GITHUB_WORKSPACE/target/debug"):$PATH"
+          cat > "$RUNNER_TEMP/shot.ps1" <<'EOF'
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save($args[0], [System.Drawing.Imaging.ImageFormat]::Png)
+          EOF
+          printf '@powershell -NoProfile -ExecutionPolicy Bypass -File "%s" %%1\r\n' "$(cygpath -w "$RUNNER_TEMP/shot.ps1")" > "$RUNNER_TEMP/shot.bat"
+          printf '@python -I "%s" %%1 > "%%1.log" 2>&1\r\n' "$(cygpath -w "$GITHUB_WORKSPACE/scripts/probe4500_click.py")" > "$RUNNER_TEMP/click.bat"
+          app="$(cygpath -w "$GITHUB_WORKSPACE/apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug/cap-gpui.exe")"
+          tests="$RUNNER_TEMP/app/real-app-tests.exe"
+          results="$RUNNER_TEMP/results/windows-${{ matrix.side }}"
+          mkdir -p "$results"
+          export LOWDISK_DIR="/r/sandboxes"
+          mkdir -p "$LOWDISK_DIR"
+          run_case() {
+            name=$1; limit=$2; upgraded=$3; record=$4; shots=$5
+            taskkill //F //IM msedge.exe >/dev/null 2>&1 || true
+            CAP_GPUI_REAL_APP_BIN="$app" \
+              CAP_GPUI_REAL_APP_ARTIFACTS="$(cygpath -w "${SANDBOX_DIR:-$RUNNER_TEMP/sandboxes/$name}")" \
+              PROBE_CASE=$name PROBE_LIMIT=$limit PROBE_UPGRADED=$upgraded PROBE_PAUSE=0 \
+              PROBE_RECORD=$record PROBE_SHOTS=$shots PROBE_OUT="$(cygpath -w "$results/$name")" \
+              PROBE_SHOT_CMD="$(cygpath -w "$RUNNER_TEMP/shot.bat")" PROBE_SHOW_CONTROLS=1 \
+              PROBE_CLICK_CMD="$(cygpath -w "$RUNNER_TEMP/click.bat")" \
+              "$tests" --ignored --exact upload::real_app_tests::probe_4500_recording_limit --nocapture \
+              > "$results/$name.out" 2>&1
+            echo "$name rc=$?"
+            grep PROBE_RESULT "$results/$name.out" | cut -c1-600 || tail -40 "$results/$name.out"
+          }
+          . scripts/probe4500_cases.sh ${{ matrix.side }}
+
+      - name: Publish results
+        if: always()
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: cap-probe
+          GIT_AUTHOR_EMAIL: probe@users.noreply.github.com
+          GIT_COMMITTER_NAME: cap-probe
+          GIT_COMMITTER_EMAIL: probe@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/results"
+          find . -name '*.mp4' -size +20M -delete || true
+          git init -q
+          git add -A
+          git commit -q -m "probe 4500 windows ${{ matrix.side }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/probe-results/4500i-windows-${{ matrix.side }}

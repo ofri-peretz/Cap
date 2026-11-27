@@ -1618,3 +1618,489 @@ async fn real_app_automation_preset_is_saved_before_the_next_action() {
         "the preset never ran:\n{log}"
     );
 }
+
+/// PROBE 4500 (not for main): one Instant recording against the mock with
+/// the create response's `recording_limit_secs` and the plan taken from the
+/// environment. Prints `PROBE_RESULT {json}` with the timings, the recorded
+/// and uploaded durations and the upload outcome.
+#[ignore]
+#[tokio::test(flavor = "multi_thread")]
+async fn probe_4500_recording_limit() {
+    use super::verify_tests::{
+        PROBE_LIMIT_SECS, PROBE_ORG_HITS, PROBE_ORGS_DELAY_MS, PROBE_PLAN_HITS, PROBE_UPGRADED,
+    };
+    use std::collections::BTreeMap;
+    use std::sync::atomic::Ordering;
+    let var = |key: &str| std::env::var(key).unwrap_or_default();
+    let case = var("PROBE_CASE");
+    let limit: u64 = var("PROBE_LIMIT").parse().unwrap_or(0);
+    let upgraded = var("PROBE_UPGRADED") == "1";
+    let pause = var("PROBE_PAUSE") == "1";
+    let record: u64 = var("PROBE_RECORD").parse().unwrap();
+    let out = PathBuf::from(var("PROBE_OUT"));
+    std::fs::create_dir_all(&out).unwrap();
+    PROBE_LIMIT_SECS.store(limit, Ordering::SeqCst);
+    // What the server's plan route answers; the real server only sends a
+    // limit to a free account, so the cases set this apart from the saved plan.
+    let server_upgraded = match var("PROBE_SERVER_UPGRADED").as_str() {
+        "1" => true,
+        "0" => false,
+        _ => upgraded,
+    };
+    PROBE_UPGRADED.store(server_upgraded, Ordering::SeqCst);
+
+    let mock = MockCap::start(Vec::new()).await;
+    let sandbox = Sandbox::new(&mock.url, 0);
+    sandbox.set_store(
+        "auth",
+        json!({
+            "secret": { "api_key": API_KEY },
+            "user_id": OWNER,
+            "plan": { "upgraded": upgraded, "manual": false },
+            "organizations": [],
+        }),
+    );
+    if let Ok(ago) = var("PROBE_PLAN_CHECKED_AGO").parse::<i64>() {
+        let path = sandbox.path("store");
+        let mut store: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        store["auth"]["plan"]["last_checked"] = json!(chrono::Utc::now().timestamp() - ago);
+        std::fs::write(path, serde_json::to_vec(&store).unwrap()).unwrap();
+    }
+    let unix_at_launch = chrono::Utc::now().timestamp_millis();
+    sandbox.set_general("disableAutoOpenLinks", json!(true));
+    sandbox.set_general("hasCompletedStartup", json!(true));
+    if var("PROBE_SHOW_CONTROLS") == "1" {
+        sandbox.set_general("excludedWindows", json!([]));
+    }
+    let mode = match var("PROBE_MODE").as_str() {
+        "" => "instant".to_string(),
+        other => other.to_string(),
+    };
+    let spec = format!("{mode}:{record}");
+    let fill_at: Option<f64> = var("PROBE_FILL_AT").parse().ok();
+    let fill_leave_mb: u64 = var("PROBE_FILL_LEAVE_MB").parse().unwrap_or(380);
+    let mut filled: Option<Value> = None;
+    let mut env = vec![("CAP_GPUI_AUTO_RECORD", spec.as_str())];
+    if pause {
+        env.push(("CAP_GPUI_AUTO_PAUSE", "1"));
+    }
+    let extra_env = var("PROBE_APP_ENV");
+    let extra: Vec<(String, String)> = extra_env
+        .split(';')
+        .filter_map(|pair| pair.split_once('='))
+        .map(|(key, value)| (key.to_string(), value.to_string()))
+        .collect();
+    for (key, value) in &extra {
+        env.push((key.as_str(), value.as_str()));
+    }
+    let flip_at: Option<f64> = var("PROBE_FLIP_AT").parse().ok();
+    let click_at: Option<f64> = var("PROBE_CLICK_AT").parse().ok();
+    let click_cmd = var("PROBE_CLICK_CMD");
+    let mut flipped_at = None;
+    let mut clicked_at = None;
+    PROBE_PLAN_HITS.lock().unwrap().clear();
+    PROBE_ORG_HITS.lock().unwrap().clear();
+    super::verify_tests::PROBE_PLAN_RACE.store(var("PROBE_PLAN_RACE") == "1", Ordering::SeqCst);
+    let switch_at: Option<f64> = var("PROBE_SWITCH_AT").parse().ok();
+    let mut switched_at = None;
+    PROBE_ORGS_DELAY_MS.store(var("PROBE_ORGS_DELAY_MS").parse().unwrap_or(0), Ordering::SeqCst);
+    let t0 = Instant::now();
+    let app = sandbox.launch("probe", &env);
+
+    let markers = [
+        "auto-record start requested",
+        "recording started dir=",
+        "stopping at the plan's recording limit",
+        "auto-record stop requested",
+        "probe: injecting an unconfirmed stop",
+        "Capture cleanup is unconfirmed",
+        "recording finished",
+        "Recording storage is low; stopping to save the recording",
+    ];
+    let mut seen: BTreeMap<&str, f64> = BTreeMap::new();
+    let mut verified_at = None;
+    let mut shots_taken = Vec::new();
+    let shot_cmd = var("PROBE_SHOT_CMD");
+    let shot_offsets: Vec<f64> = var("PROBE_SHOTS")
+        .split(',')
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let deadline = Duration::from_secs(record + 240);
+    let mut plan_timeline: Vec<Value> = Vec::new();
+    let mut last_plan = Value::Null;
+    loop {
+        let now = t0.elapsed().as_secs_f64();
+        if let Some(plan) = std::fs::read(sandbox.path("store"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .map(|store| store["auth"]["plan"].clone())
+            && plan != last_plan
+        {
+            plan_timeline.push(json!({ "t_since_launch": (now * 100.0).round() / 100.0, "plan": plan }));
+            last_plan = plan;
+        }
+        let log = without_ansi(&sandbox.log("probe"));
+        for marker in markers {
+            if !seen.contains_key(marker) && log.contains(marker) {
+                seen.insert(marker, now);
+            }
+        }
+        if let Some(started) = seen.get("recording started dir=").copied() {
+            if let Some(at) = flip_at
+                && flipped_at.is_none()
+                && now - started >= at
+            {
+                PROBE_UPGRADED.store(true, Ordering::SeqCst);
+                flipped_at = Some(now - started);
+            }
+            if let Some(at) = switch_at
+                && switched_at.is_none()
+                && now - started >= at
+            {
+                // What signing in to another account writes
+                // (auth::process_auth_data): new key + user, plan unknown.
+                let path = sandbox.path("store");
+                let mut store: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+                store["auth"]["secret"] = json!({ "api_key": super::verify_tests::PROBE_ALT_KEY });
+                // PROBE_SWITCH_SAME_USER: the same user signing in again gets a
+                // new credential; otherwise a different user signs in.
+                store["auth"]["user_id"] = if var("PROBE_SWITCH_SAME_USER") == "1" {
+                    json!(OWNER)
+                } else {
+                    json!("probe-alt-user")
+                };
+                store["auth"]["plan"] = Value::Null;
+                let tmp = sandbox.path("store.probe-tmp");
+                std::fs::write(&tmp, serde_json::to_vec(&store).unwrap()).unwrap();
+                std::fs::rename(&tmp, &path).unwrap();
+                switched_at = Some(now - started);
+            }
+            if let Some(at) = click_at
+                && clicked_at.is_none()
+                && now - started >= at
+                && !click_cmd.is_empty()
+            {
+                clicked_at = Some(now - started);
+                let _ = Command::new(&click_cmd).arg(out.join("click")).spawn();
+            }
+            if let Some(at) = fill_at
+                && filled.is_none()
+                && now - started >= at
+            {
+                let root = sandbox.path("");
+                let free = cap_utils::disk_space::free_bytes_for_path(&root).unwrap_or(0);
+                let want = free.saturating_sub(fill_leave_mb * 1024 * 1024);
+                let chunk = vec![0u8; 8 * 1024 * 1024];
+                let mut written = 0u64;
+                {
+                    use std::io::Write;
+                    let mut file = std::fs::File::create(sandbox.path("probe-filler")).unwrap();
+                    while written < want {
+                        let n = chunk.len().min((want - written) as usize);
+                        if file.write_all(&chunk[..n]).is_err() {
+                            break;
+                        }
+                        written += n as u64;
+                    }
+                    let _ = file.sync_all();
+                }
+                let after = cap_utils::disk_space::free_bytes_for_path(&root).unwrap_or(0);
+                filled = Some(json!({
+                    "at_s_after_start": ((now - started) * 100.0).round() / 100.0,
+                    "done_s_after_start": ((t0.elapsed().as_secs_f64() - started) * 100.0).round() / 100.0,
+                    "free_before_mb": free / 1024 / 1024,
+                    "written_mb": written / 1024 / 1024,
+                    "free_after_mb": after / 1024 / 1024,
+                }));
+            }
+            for offset in &shot_offsets {
+                let name = format!("shot-{offset:05.1}s.png");
+                if now - started >= *offset && !shots_taken.contains(&name) && !shot_cmd.is_empty() {
+                    let path = out.join(&name);
+                    let _ = Command::new(&shot_cmd).arg(&path).status();
+                    shots_taken.push(name);
+                }
+            }
+        }
+        if verified_at.is_none()
+            && sandbox
+                .projects()
+                .first()
+                .and_then(|project| state(project))
+                .is_some_and(|state| state["phase"] == "Verified")
+        {
+            verified_at = Some(now);
+        }
+        let stop_seen = seen.contains_key("auto-record stop requested");
+        if let Some(at) = verified_at
+            && stop_seen
+            && now - at > 3.0
+            && shots_taken.len() >= shot_offsets.len().min(1)
+        {
+            break;
+        }
+        let settle = if mode == "instant" && fill_at.is_none() { 60.0 } else { 20.0 };
+        if let Some(at) = seen.get("recording finished").copied()
+            && stop_seen
+            && now - at > settle
+        {
+            break;
+        }
+        if t0.elapsed() > deadline {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    kill(app);
+    let log = without_ansi(&sandbox.log("probe"));
+    std::fs::write(out.join("app.log"), &log).unwrap();
+    let _ = std::fs::remove_file(sandbox.path("probe-filler"));
+    let marker_counts: BTreeMap<&str, usize> = [
+        "stopping at the plan's recording limit",
+        "Recording storage is low; stopping to save the recording",
+        "recording finished",
+        "auto-record stop requested",
+        "recording started dir=",
+        "probe: injecting an unconfirmed stop",
+        "Capture cleanup is unconfirmed",
+    ]
+    .into_iter()
+    .map(|marker| (marker, log.matches(marker).count()))
+    .collect();
+    let mut project_files: Vec<Value> = Vec::new();
+    if let Some(project) = sandbox.projects().first() {
+        let mut pending = vec![project.clone()];
+        while let Some(dir) = pending.pop() {
+            for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    pending.push(path);
+                } else {
+                    let rel = path.strip_prefix(project).unwrap().to_string_lossy().replace('\\', "/");
+                    let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
+                    let duration = if rel.ends_with(".mp4") || rel.ends_with(".ogg") || rel.ends_with(".m4a") {
+                        Command::new("ffprobe")
+                            .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1"])
+                            .arg(&path)
+                            .output()
+                            .ok()
+                            .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<f64>().ok())
+                    } else {
+                        None
+                    };
+                    project_files.push(json!({ "path": rel, "bytes": size, "duration": duration }));
+                }
+            }
+        }
+        project_files.sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
+    }
+
+    let project = sandbox.projects().first().cloned();
+    let local_manifest = project
+        .as_ref()
+        .and_then(|project| std::fs::read(project.join("content/display/manifest.json")).ok())
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    let local_duration: f64 = local_manifest
+        .as_ref()
+        .and_then(|manifest| manifest["segments"].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter(|segment| segment["is_complete"] == true)
+        .filter_map(|segment| segment["duration"].as_f64())
+        .sum();
+    if let Some(manifest) = &local_manifest {
+        std::fs::write(out.join("local-manifest.json"), manifest.to_string()).unwrap();
+    }
+    let video = mock.created();
+    let video_id = video.first().cloned().unwrap_or_default();
+    let stored = mock
+        .object(&format!("{video_id}/segments/manifest.json"))
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    let uploaded_duration: f64 = stored
+        .as_ref()
+        .and_then(|manifest| manifest["video_segments"].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|segment| segment["duration"].as_f64())
+        .sum();
+    if let Some(manifest) = &stored {
+        std::fs::write(out.join("uploaded-manifest.json"), manifest.to_string()).unwrap();
+    }
+    let verified_confirmations = mock
+        .confirmations()
+        .iter()
+        .filter(|confirmation| {
+            confirmation["videoId"] == video_id.as_str() && confirmation.get("verification").is_some()
+        })
+        .count();
+    let stored_keys = mock.probe_keys();
+    let media_keys = stored_keys
+        .iter()
+        .filter(|key| key.ends_with(".m4s") || key.ends_with("init.mp4"))
+        .count();
+    let problems: Vec<String> = mock.probe_problems();
+    // Join what reached the server (video init + segments, in order) and
+    // decode it end to end, so "uploaded" also means "plays".
+    let playback = {
+        let mut video_keys: Vec<&String> = stored_keys
+            .iter()
+            .filter(|key| key.starts_with(video_id.as_str()) && key.contains("video") && key.ends_with(".m4s"))
+            .collect();
+        let number = |key: &str| -> u64 {
+            key.rsplit('/').next().unwrap_or_default().chars().filter(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0)
+        };
+        video_keys.sort_by_key(|key| number(key));
+        let init = stored_keys
+            .iter()
+            .find(|key| key.starts_with(video_id.as_str()) && key.contains("video") && key.ends_with("init.mp4"));
+        match init {
+            Some(init) if !video_keys.is_empty() => {
+                let joined = out.join("uploaded-joined.mp4");
+                let mut bytes = mock.object(init).unwrap_or_default();
+                for key in &video_keys {
+                    bytes.extend(mock.object(key).unwrap_or_default());
+                }
+                std::fs::write(&joined, &bytes).unwrap();
+                let duration = Command::new("ffprobe")
+                    .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1"])
+                    .arg(&joined)
+                    .output()
+                    .ok()
+                    .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<f64>().ok());
+                let decode = Command::new("ffmpeg")
+                    .args(["-nostdin", "-v", "error", "-i"])
+                    .arg(&joined)
+                    .args(["-f", "null", "-"])
+                    .output()
+                    .ok();
+                let frames = Command::new("ffprobe")
+                    .args(["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "default=nw=1:nk=1"])
+                    .arg(&joined)
+                    .output()
+                    .ok()
+                    .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<u64>().ok());
+                let _ = std::fs::remove_file(&joined);
+                json!({
+                    "segments": video_keys.len(),
+                    "bytes": bytes.len(),
+                    "duration": duration,
+                    "frames": frames,
+                    "decode_ok": decode.as_ref().map(|o| o.status.success()),
+                    "decode_errors": decode.as_ref().map(|o| String::from_utf8_lossy(&o.stderr).lines().take(5).collect::<Vec<_>>().join(" | ")),
+                })
+            }
+            _ => json!({ "segments": video_keys.len(), "init": init.is_some(), "keys_sample": stored_keys.iter().take(8).collect::<Vec<_>>() }),
+        }
+    };
+    let started = seen.get("recording started dir=").copied();
+    let rel = |marker: &str| {
+        seen.get(marker)
+            .copied()
+            .zip(started)
+            .map(|(at, started)| ((at - started) * 100.0).round() / 100.0)
+    };
+    let plan_requests: Vec<Value> = PROBE_PLAN_HITS
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(at, upgraded)| {
+            let at = at.duration_since(t0).as_secs_f64();
+            json!({
+                "s_after_start": started.map(|started| ((at - started) * 100.0).round() / 100.0),
+                "upgraded": upgraded,
+            })
+        })
+        .collect();
+    let org_requests: Vec<Value> = PROBE_ORG_HITS
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(received, answered)| {
+            let at = |instant: &std::time::Instant| {
+                started.map(|started| {
+                    ((instant.duration_since(t0).as_secs_f64() - started) * 100.0).round() / 100.0
+                })
+            };
+            json!({ "received_s_after_start": at(received), "answered_s_after_start": at(answered) })
+        })
+        .collect();
+    let stored_plan = std::fs::read(sandbox.path("store"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .map(|store| store["auth"]["plan"].clone());
+    let launch_to_start = started.unwrap_or(0.0);
+    let plan_timeline: Vec<Value> = plan_timeline
+        .into_iter()
+        .map(|mut entry| {
+            let at = entry["t_since_launch"].as_f64().unwrap_or(0.0);
+            entry["s_after_start"] = json!(((at - launch_to_start) * 100.0).round() / 100.0);
+            entry
+        })
+        .collect();
+    let mut result = json!({
+        "plan_timeline": plan_timeline,
+        "unix_ms_at_launch": unix_at_launch,
+        "unix_ms_at_recording_start": started.map(|started| unix_at_launch + (started * 1000.0) as i64),
+        "flipped_upgraded_s_after_start": flipped_at,
+        "clicked_refresh_s_after_start": clicked_at,
+        "plan_requests": plan_requests,
+        "org_requests": org_requests,
+        "orgs_delay_ms": PROBE_ORGS_DELAY_MS.load(Ordering::SeqCst),
+        "stored_plan_at_end": stored_plan,
+        "case": case,
+        "limit": limit,
+        "upgraded": upgraded,
+        "server_upgraded_at_start": server_upgraded,
+        "pause": pause,
+        "record_secs": record,
+        "videos_created": video,
+        "limit_stop_logged_s_after_start": rel("stopping at the plan's recording limit"),
+        "harness_stop_s_after_start": rel("auto-record stop requested"),
+        "verified_s_after_start": verified_at.zip(started).map(|(at, started)| ((at - started) * 100.0).round() / 100.0),
+        "recorded_duration_s": (local_duration * 100.0).round() / 100.0,
+        "uploaded_duration_s": (uploaded_duration * 100.0).round() / 100.0,
+        "uploaded_media_objects": media_keys,
+        "upload_phase_verified": verified_at.is_some(),
+        "verified_confirmations": verified_confirmations,
+        "deleted": mock.deleted(),
+        "mock_problems": problems,
+        "playback": playback,
+        "panicked": log.contains("panicked at"),
+    });
+    let extra = json!({
+        "switched_account_s_after_start": switched_at,
+        "plan_race": super::verify_tests::PROBE_PLAN_RACE.load(Ordering::SeqCst),
+        "race_answers": super::verify_tests::PROBE_RACE_ANSWERED.lock().unwrap().iter().map(|(index, at, unix_ms, upgraded)| json!({
+            "index": index,
+            "s_after_start": started.map(|started| ((at.duration_since(t0).as_secs_f64() - started) * 1000.0).round() / 1000.0),
+            "unix_ms": unix_ms,
+            "upgraded": upgraded,
+        })).collect::<Vec<_>>(),
+        "org_answered_unix_ms": PROBE_ORG_HITS.lock().unwrap().iter().map(|(_, answered)| {
+            unix_at_launch + (answered.duration_since(t0).as_millis() as i64)
+        }).collect::<Vec<_>>(),
+        "alt_account_requests": super::verify_tests::PROBE_ALT_HITS.lock().unwrap().iter().map(|(at, what)| json!({
+            "s_after_start": started.map(|started| ((at.duration_since(t0).as_secs_f64() - started) * 100.0).round() / 100.0),
+            "request": what,
+        })).collect::<Vec<_>>(),
+        "injected_stop_s_after_start": rel("probe: injecting an unconfirmed stop"),
+        "unconfirmed_s_after_start": rel("Capture cleanup is unconfirmed"),
+    });
+    let extra2 = json!({
+        "mode": mode,
+        "filled": filled,
+        "marker_counts": marker_counts,
+        "finished_s_after_start": rel("recording finished"),
+        "low_storage_stop_s_after_start": rel("Recording storage is low; stopping to save the recording"),
+        "projects": sandbox.projects().len(),
+        "project_files": project_files,
+        "shots": shots_taken,
+    });
+    for more in [extra, extra2] {
+        if let (Some(target), Value::Object(more)) = (result.as_object_mut(), more) {
+            target.extend(more);
+        }
+    }
+    std::fs::write(out.join("result.json"), serde_json::to_vec_pretty(&result).unwrap()).unwrap();
+    println!("PROBE_RESULT {result}");
+}

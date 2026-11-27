@@ -1,0 +1,174 @@
+name: Probe 4500 recording limit macOS
+# Throwaway proof run for PR 4500, deleted after use.
+
+on:
+  push:
+    branches: [probe/4500-imac]
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: b5c7166d09
+  HEAD_SHA: 7503d47697
+  
+jobs:
+  macos:
+    name: macOS ${{ matrix.side }}
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 100
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      TARGET: aarch64-apple-darwin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select side
+        run: |
+          set -euo pipefail
+          case "${{ matrix.side }}" in base) sha=$BASE_SHA ;; head) sha=$HEAD_SHA ;; esac
+          for f in auth controls_window recording session store upload; do
+            git show "$sha:apps/desktop-gpui/src/$f.rs" > "apps/desktop-gpui/src/$f.rs"
+          done
+          python3 -I scripts/probe4500_edit.py . session
+          git diff --stat "$sha" -- apps/desktop-gpui/src
+
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: aarch64-apple-darwin
+
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: aarch64-apple-darwin
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+
+      - name: Run setup
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: aarch64-apple-darwin
+
+      - name: Prepare GPUI dependency
+        run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+
+      - name: Build the app and its tests
+        run: |
+          set -euo pipefail
+          # The tests load frameworks from debug/Frameworks (beside deps/), the
+          # app binary from the directory above debug/.
+          for frameworks in \
+            "$GITHUB_WORKSPACE/apps/desktop-gpui/target/$TARGET/debug/Frameworks" \
+            "$GITHUB_WORKSPACE/apps/desktop-gpui/target/$TARGET/Frameworks"; do
+            mkdir -p "$frameworks"
+            ln -sfn "$GITHUB_WORKSPACE/target/Frameworks/Spacedrive.framework" "$frameworks/Spacedrive.framework"
+          done
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target "$TARGET" --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --target "$TARGET" --bin cap-gpui --no-run --message-format=json \
+            | python3 -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-message" and m["message"].get("level") == "error":
+                  print(m["message"].get("rendered"), file=sys.stderr)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          test -s "$RUNNER_TEMP/test-binary"
+          echo "$GITHUB_WORKSPACE/apps/desktop-gpui/target/$TARGET/debug/cap-gpui" > "$RUNNER_TEMP/app-binary"
+          cat "$RUNNER_TEMP/test-binary" "$RUNNER_TEMP/app-binary"
+
+      # Blacksmith runs a logged-in GUI session, but ScreenCaptureKit is denied
+      # until TCC grants the capturing binaries and the runner ancestry, the
+      # display starts asleep, and there is no audio device (the start chime
+      # plays before capture begins), as in verify-recording.yml.
+      - name: Capture permissions, display and audio device
+        run: |
+          set -euo pipefail
+          sudo pmset -a displaysleep 0 sleep 0 disksleep 0
+          caffeinate -u -t 2
+          nohup caffeinate -dimsu > /dev/null 2>&1 &
+          brew install --cask blackhole-2ch
+          brew install switchaudio-osx
+          sudo killall coreaudiod || true
+          for _ in $(seq 1 30); do
+            SwitchAudioSource -a -t output | grep -qx "BlackHole 2ch" && break
+            sleep 1
+          done
+          SwitchAudioSource -s "BlackHole 2ch" -t output
+          SwitchAudioSource -s "BlackHole 2ch" -t input
+          cat "$RUNNER_TEMP/test-binary" "$RUNNER_TEMP/app-binary" > "$RUNNER_TEMP/capture-binaries"
+          p=$$
+          while [ "$p" -gt 1 ]; do
+            ps -o comm= -p "$p"
+            p=$(ps -o ppid= -p "$p" | tr -d ' ')
+          done >> "$RUNNER_TEMP/capture-binaries"
+          db="/Library/Application Support/com.apple.TCC/TCC.db"
+          user_db="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+          approvals="$HOME/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+          mkdir -p "$(dirname "$approvals")"
+          now=$(date +%s)
+          until=$(date -u -v+1y '+%a %b %d %H:%M:%S GMT %Y')
+          sort -u "$RUNNER_TEMP/capture-binaries" | grep '^/' | while read -r client; do
+            for service in kTCCServiceScreenCapture kTCCServiceMicrophone; do
+              row="INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags,last_modified) VALUES ('$service','$client',1,2,4,1,'UNUSED',0,$now);"
+              sudo sqlite3 "$db" "$row"
+              sqlite3 "$user_db" "$row"
+            done
+            /usr/libexec/PlistBuddy -c "Add :$client date $until" "$approvals" >/dev/null 2>&1 || true
+            echo "granted $client"
+          done
+          killall tccd || true
+          sudo killall tccd || true
+          sleep 2
+
+
+      - name: Cases
+        run: |
+          set -uo pipefail
+          brew install ffmpeg >/dev/null 2>&1 || true
+          ffprobe -version | head -1
+          printf '#!/bin/sh\nscreencapture -x "$1"\n' > "$RUNNER_TEMP/shot.sh"
+          chmod +x "$RUNNER_TEMP/shot.sh"
+          results="$RUNNER_TEMP/results/macos-${{ matrix.side }}"
+          mkdir -p "$results"
+          export CAP_GPUI_REAL_APP_DISPLAY_SLEEP=1
+          run_case() {
+            name=$1; limit=$2; upgraded=$3; record=$4; shots=$5
+            CAP_GPUI_REAL_APP_BIN="$(cat "$RUNNER_TEMP/app-binary")" \
+              CAP_GPUI_REAL_APP_ARTIFACTS="$RUNNER_TEMP/sandboxes/$name" \
+              PROBE_CASE=$name PROBE_LIMIT=$limit PROBE_UPGRADED=$upgraded PROBE_PAUSE=${PROBE_PAUSE:-0} \
+              PROBE_RECORD=$record PROBE_SHOTS=$shots PROBE_OUT="$results/$name" PROBE_SHOT_CMD="$RUNNER_TEMP/shot.sh" \
+              PROBE_SHOW_CONTROLS=1 \
+              "$(cat "$RUNNER_TEMP/test-binary")" --ignored --exact upload::real_app_tests::probe_4500_recording_limit --nocapture \
+              > "$results/$name.out" 2>&1
+            echo "$name rc=$?"
+            grep PROBE_RESULT "$results/$name.out" | cut -c1-600 || tail -40 "$results/$name.out"
+          }
+          PROBE_SERVER_UPGRADED=0 PROBE_PAUSE=1 run_case pause 40 0 90 10,45,75
+          . scripts/probe4500_cases.sh ${{ matrix.side }}
+
+      - name: Publish results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: cap-probe
+          GIT_AUTHOR_EMAIL: probe@users.noreply.github.com
+          GIT_COMMITTER_NAME: cap-probe
+          GIT_COMMITTER_EMAIL: probe@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/results"
+          find . -name '*.mp4' -size +20M -delete || true
+          git init -q
+          git add -A
+          git commit -q -m "probe 4500 macos ${{ matrix.side }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/probe-results/4500i-macos-${{ matrix.side }}

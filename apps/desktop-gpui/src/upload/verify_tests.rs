@@ -22,7 +22,31 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, TcpStream};
 
 pub(super) const API_KEY: &str = "verify-api-key";
+// PROBE 4500: what the create response and plan route answer.
+pub(super) static PROBE_LIMIT_SECS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+pub(super) static PROBE_UPGRADED: AtomicBool = AtomicBool::new(false);
+pub(super) static PROBE_ORGS_DELAY_MS: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+pub(super) static PROBE_ORG_HITS: std::sync::Mutex<Vec<(std::time::Instant, std::time::Instant)>> =
+    std::sync::Mutex::new(Vec::new());
+pub(super) static PROBE_PLAN_HITS: std::sync::Mutex<Vec<(std::time::Instant, bool)>> =
+    std::sync::Mutex::new(Vec::new());
 pub(super) const OWNER: &str = "verify-owner";
+pub(super) const PROBE_ALT_KEY: &str = "probe-alt-key";
+pub(super) static PROBE_PLAN_RACE: AtomicBool = AtomicBool::new(false);
+static PROBE_PLAN_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+pub(super) static PROBE_RACE_ANSWERED: std::sync::Mutex<Vec<(u64, std::time::Instant, i64, bool)>> =
+    std::sync::Mutex::new(Vec::new());
+pub(super) static PROBE_ALT_HITS: std::sync::Mutex<Vec<(std::time::Instant, String)>> =
+    std::sync::Mutex::new(Vec::new());
+fn probe_race_answered(index: u64) -> Option<std::time::Instant> {
+    PROBE_RACE_ANSWERED
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|(i, ..)| *i == index)
+        .map(|(_, at, ..)| *at)
+}
 pub(super) const SAMPLE_MP4: &[u8] =
     include_bytes!("../../../media-server/src/__tests__/fixtures/test-with-audio.mp4");
 
@@ -459,6 +483,14 @@ impl MockCap {
         self.lock().confirmations.clone()
     }
 
+    pub(super) fn probe_problems(&self) -> Vec<String> {
+        self.lock().problems.clone()
+    }
+
+    pub(super) fn probe_keys(&self) -> Vec<String> {
+        self.lock().objects.keys().cloned().collect()
+    }
+
     pub(super) fn created(&self) -> Vec<String> {
         self.lock().created.clone()
     }
@@ -736,7 +768,83 @@ impl Server {
                 }
                 None => {}
             }
+            let orgs_request = head.path.starts_with("/api/desktop/organizations");
+            let received = std::time::Instant::now();
+            // Same-second race: the first plan request (update_auth_plan) is
+            // held until the second (update_plan_only) arrives, then both are
+            // answered just after a second boundary, free first and Pro 150 ms
+            // later, and that first caller's organizations request is answered
+            // 150 ms after the Pro plan. All three land in one wall-clock second.
+            if PROBE_PLAN_RACE.load(Ordering::SeqCst)
+                && head.method == "GET"
+                && head.path == "/api/desktop/plan"
+            {
+                let index = PROBE_PLAN_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
+                drop(in_flight.take());
+                if index == 1 {
+                    for _ in 0..4000 {
+                        if PROBE_PLAN_SEQ.load(Ordering::SeqCst) >= 2 {
+                            break;
+                        }
+                        tokio::time::sleep(Duration::from_millis(10)).await;
+                    }
+                    let millis = chrono::Utc::now().timestamp_subsec_millis() as u64;
+                    tokio::time::sleep(Duration::from_millis(1000 - millis + 50)).await;
+                } else if index == 2 {
+                    for _ in 0..4000 {
+                        if probe_race_answered(1).is_some() {
+                            break;
+                        }
+                        tokio::time::sleep(Duration::from_millis(5)).await;
+                    }
+                    tokio::time::sleep(Duration::from_millis(150)).await;
+                }
+                in_flight = Some(InFlight::new(&self.activity));
+                let upgraded = index >= 2;
+                PROBE_PLAN_HITS.lock().unwrap().push((std::time::Instant::now(), upgraded));
+                PROBE_RACE_ANSWERED.lock().unwrap().push((
+                    index,
+                    std::time::Instant::now(),
+                    chrono::Utc::now().timestamp_millis(),
+                    upgraded,
+                ));
+                self.record(&head, 200);
+                let payload = serde_json::to_vec(&json!({ "upgraded": upgraded })).unwrap();
+                if respond(&mut stream, 200, &[("Content-Type".into(), "application/json".into())], &payload)
+                    .await
+                    .is_err()
+                {
+                    return;
+                }
+                drop(in_flight);
+                continue;
+            }
+            if orgs_request && PROBE_PLAN_RACE.load(Ordering::SeqCst) {
+                drop(in_flight.take());
+                for _ in 0..4000 {
+                    if probe_race_answered(2).is_some() {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+                tokio::time::sleep(Duration::from_millis(150)).await;
+                in_flight = Some(InFlight::new(&self.activity));
+            }
+            if orgs_request {
+                let delay = PROBE_ORGS_DELAY_MS.load(Ordering::SeqCst);
+                if delay > 0 {
+                    drop(in_flight.take());
+                    tokio::time::sleep(Duration::from_millis(delay)).await;
+                    in_flight = Some(InFlight::new(&self.activity));
+                }
+            }
             let (status, headers, payload) = self.handle(&head, body);
+            if orgs_request {
+                PROBE_ORG_HITS
+                    .lock()
+                    .unwrap()
+                    .push((received, std::time::Instant::now()));
+            }
             self.record(&head, status);
             if respond(&mut stream, status, &headers, &payload)
                 .await
@@ -826,8 +934,17 @@ impl Server {
             return (200, Vec::new(), Vec::new());
         }
 
-        if head.headers.get("authorization").map(String::as_str)
-            != Some(format!("Bearer {}", state.api_key.unwrap_or(API_KEY)).as_str())
+        let alt_account = head.headers.get("authorization").map(String::as_str)
+            == Some(format!("Bearer {PROBE_ALT_KEY}").as_str());
+        if alt_account {
+            PROBE_ALT_HITS
+                .lock()
+                .unwrap()
+                .push((std::time::Instant::now(), format!("{} {path}", head.method)));
+        }
+        if !alt_account
+            && head.headers.get("authorization").map(String::as_str)
+                != Some(format!("Bearer {}", state.api_key.unwrap_or(API_KEY)).as_str())
         {
             state
                 .problems
@@ -865,7 +982,22 @@ impl Server {
                 });
                 state.created.push(id.clone());
                 state.created_orgs.push(query.get("orgId").cloned());
-                reply(200, json!({ "id": id }))
+                let limit = PROBE_LIMIT_SECS.load(Ordering::SeqCst);
+                if limit > 0 {
+                    reply(200, json!({ "id": id, "recording_limit_secs": limit }))
+                } else {
+                    reply(200, json!({ "id": id }))
+                }
+            }
+            ("GET", "/api/desktop/organizations") => reply(200, json!([])),
+            ("GET", "/api/desktop/plan") => {
+                // The second account is always Pro.
+                let upgraded = alt_account || PROBE_UPGRADED.load(Ordering::SeqCst);
+                PROBE_PLAN_HITS
+                    .lock()
+                    .unwrap()
+                    .push((std::time::Instant::now(), upgraded));
+                reply(200, json!({ "upgraded": upgraded }))
             }
             ("POST", "/api/upload/multipart/initiate") => {
                 state.next_id += 1;
