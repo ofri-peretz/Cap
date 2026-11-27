@@ -1,0 +1,239 @@
+name: probe transitions
+
+on:
+  push:
+    branches: ["probe/transitions-*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+
+jobs:
+  linux:
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 120
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install-desktop-deps
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-unknown-linux-gnu
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-unknown-linux-gnu
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+      - run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-unknown-linux-gnu
+      - run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+      - name: Build app and both export probes
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --bin cap-gpui
+          mkdir -p "$RUNNER_TEMP/bin"
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions "$RUNNER_TEMP/bin/head"
+          cp probe/configuration.base.rs crates/project/src/configuration.rs
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions "$RUNNER_TEMP/bin/base"
+          git diff --stat
+      - name: Record a Studio project with the real app
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq xvfb x11-utils x11-apps dbus ffmpeg pulseaudio pulseaudio-utils libasound2-plugins >/dev/null
+          pulse_dir=$(mktemp -d)
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
+            -L "module-native-protocol-unix socket=$pulse_dir/native auth-anonymous=1" \
+            -L "module-null-sink sink_name=cap_output" -L "module-always-sink"
+          export PULSE_SERVER="unix:$pulse_dir/native"
+          for _ in $(seq 40); do pactl info >/dev/null 2>&1 && break; sleep 0.25; done
+          Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+          sleep 1
+          DISPLAY=:78 xclock -geometry 1280x720+100+100 -update 1 >/dev/null 2>&1 &
+          DISPLAY=:78 xmessage -geometry 640x360+300+300 "A window to record" >/dev/null 2>&1 &
+          sb="$RUNNER_TEMP/sb"; mkdir -p "$sb/recordings" "$sb/logs"
+          printf '%s' '{"general_settings":{"enableNotifications":false,"hasCompletedOnboarding":true,"hasCompletedStartup":true,"recordingCountdown":0,"enableTelemetry":false,"postStudioRecordingBehaviour":"showOverlay"},"recording_start_safety":{"confirmBeforeRecordingWithoutMicrophone":false}}' > "$sb/store"
+          env -u WAYLAND_DISPLAY DISPLAY=:78 XDG_SESSION_TYPE=x11 \
+            LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/native-deps/lib" \
+            CAP_GPUI_APP_DATA_DIR="$sb" CAP_GPUI_RECORDINGS_DIR="$sb/recordings" CAP_GPUI_LOG_DIR="$sb/logs" \
+            CAP_GPUI_NO_TRAY=1 CAP_GPUI_NO_MENUS=1 CAP_GPUI_AUTO_NO_MIC=1 RUST_LOG=cap_gpui=info \
+            CAP_GPUI_AUTO_OVERLAY=window CAP_GPUI_AUTO_WINDOW=xclock CAP_GPUI_AUTO_RECORD=studio:16 \
+            dbus-run-session -- apps/desktop-gpui/target/debug/cap-gpui > "$sb/app.log" 2>&1 &
+          app=$!
+          for _ in $(seq 240); do grep -q "recordings overlay shown" "$sb/app.log" && break; sleep 1; done
+          sleep 3
+          kill $app || true
+          grep -c "recordings overlay shown" "$sb/app.log"
+          ls "$sb/recordings"
+          echo "PROJECT=$(ls -d "$sb"/recordings/*.cap | head -1)" >> "$GITHUB_ENV"
+      - name: Export base vs head
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/native-deps/lib"
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$PROJECT/content/segments/segment-0/display.mp4")
+          echo "recorded display seconds: $d"
+          python3 probe/configs.py "$PROJECT" "$RUNNER_TEMP/cfg" "$(python3 -c "print(min(14.0, float('$d') - 0.5))")"
+          python3 probe/run.py "$PROJECT" "$RUNNER_TEMP/cfg" "$RUNNER_TEMP/out" "$RUNNER_TEMP/bin/base" "$RUNNER_TEMP/bin/head" 3
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-results
+          path: |
+            ${{ runner.temp }}/out/results.json
+            ${{ runner.temp }}/cfg/manifest.json
+            ${{ runner.temp }}/sb/app.log
+          retention-days: 3
+
+  macos-build:
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: aarch64-apple-darwin
+      - name: Build both export probes
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/pkg"; mkdir -p "$out"
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions "$out/head"
+          cp probe/configuration.base.rs crates/project/src/configuration.rs
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions "$out/base"
+          cp -R target/Frameworks "$out/Frameworks" 2>/dev/null || true
+          cp probe/*.py "$out/"
+          otool -L "$out/head" | head -30
+          tar -czf "$RUNNER_TEMP/macos-probe.tgz" -C "$out" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-probe
+          path: ${{ runner.temp }}/macos-probe.tgz
+          retention-days: 2
+
+  windows-build:
+    runs-on: blacksmith-8vcpu-windows-2025
+    timeout-minutes: 120
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-pc-windows-msvc
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+      - shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+      - shell: bash
+        run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+      - name: Build and stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target x86_64-pc-windows-msvc --bin cap-gpui
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage/gpui-windows-shaders"
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions.exe "$stage/head.exe"
+          cp probe/configuration.base.rs crates/project/src/configuration.rs
+          cargo build --locked --release -p cap-export --example probe-transitions
+          cp target/release/examples/probe-transitions.exe "$stage/base.exe"
+          cp apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug/cap-gpui.exe "$stage/"
+          zed="$(cd ../zed-cap && pwd -W)"
+          cp ../zed-cap/crates/gpui_windows/src/*.hlsl "$stage/gpui-windows-shaders/"
+          printf '%s' "$GITHUB_WORKSPACE" > "$stage/build-workspace.txt"
+          printf '%s' "$zed" > "$stage/build-zed.txt"
+          ls -la "$stage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: ${{ runner.temp }}/stage
+          retention-days: 2
+
+  windows-run:
+    needs: windows-build
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-build
+          path: ${{ runner.temp }}/app
+      - name: Put the build's source files back at its paths
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP\app"
+          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
+          New-Item -ItemType Directory -Force $debug | Out-Null
+          Copy-Item "$app\cap-gpui.exe" $debug
+          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
+          if ($workspace -ne $env:GITHUB_WORKSPACE) {
+            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
+            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
+            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
+          }
+          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
+          New-Item -ItemType Directory -Force $shaders | Out-Null
+          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
+      - shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+      - shell: pwsh
+        run: choco install ffmpeg -y --no-progress | Out-Null; ffmpeg -version | Select-Object -First 1
+      - name: Record a Studio project with the real app
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$(cygpath "$GITHUB_WORKSPACE/target/debug"):$PATH"
+          notepad.exe &
+          sleep 2
+          sb="$RUNNER_TEMP/sb"; mkdir -p "$sb/recordings" "$sb/logs"
+          printf '%s' '{"general_settings":{"enableNotifications":false,"hasCompletedOnboarding":true,"hasCompletedStartup":true,"recordingCountdown":0,"enableTelemetry":false,"postStudioRecordingBehaviour":"showOverlay"},"recording_start_safety":{"confirmBeforeRecordingWithoutMicrophone":false}}' > "$sb/store"
+          CAP_GPUI_APP_DATA_DIR="$(cygpath -w "$sb")" CAP_GPUI_RECORDINGS_DIR="$(cygpath -w "$sb/recordings")" \
+            CAP_GPUI_LOG_DIR="$(cygpath -w "$sb/logs")" CAP_GPUI_NO_TRAY=1 CAP_GPUI_NO_MENUS=1 CAP_GPUI_AUTO_NO_MIC=1 \
+            RUST_LOG=cap_gpui=info CAP_GPUI_AUTO_RECORD=studio:16 \
+            "$GITHUB_WORKSPACE/apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug/cap-gpui.exe" > "$sb/app.log" 2>&1 &
+          for _ in $(seq 300); do grep -q "recordings overlay shown" "$sb/app.log" && break; sleep 1; done
+          sleep 3
+          taskkill //F //IM cap-gpui.exe || true
+          grep -c "recordings overlay shown" "$sb/app.log"
+          ls "$sb/recordings"
+          echo "PROJECT=$(ls -d "$sb"/recordings/*.cap | head -1)" >> "$GITHUB_ENV"
+      - name: Export base vs head
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(cygpath "$GITHUB_WORKSPACE/target/debug"):$PATH"
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$PROJECT/content/segments/segment-0/display.mp4" | tr -d '\r')
+          echo "recorded display seconds: $d"
+          python probe/configs.py "$PROJECT" "$RUNNER_TEMP/cfg" "$(python -c "print(min(14.0, float('$d') - 0.5))")"
+          python probe/run.py "$(cygpath -w "$PROJECT")" "$(cygpath -w "$RUNNER_TEMP/cfg")" "$(cygpath -w "$RUNNER_TEMP/out")" "$(cygpath -w "$RUNNER_TEMP/app/base.exe")" "$(cygpath -w "$RUNNER_TEMP/app/head.exe")" 3
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-results
+          path: |
+            ${{ runner.temp }}/out/results.json
+            ${{ runner.temp }}/cfg/manifest.json
+            ${{ runner.temp }}/sb/app.log
+          retention-days: 3
