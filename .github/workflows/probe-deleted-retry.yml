@@ -1,0 +1,281 @@
+name: probe deleted retry
+
+on:
+  push:
+    branches: ["probe/del-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  linux-build:
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 60
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install-desktop-deps
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-unknown-linux-gnu
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-unknown-linux-gnu
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+      - run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-unknown-linux-gnu
+      - run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+      - name: Build
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --bin cap-gpui --no-run --message-format=json \
+            | python3 -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          mkdir -p "$RUNNER_TEMP/build/libs"
+          cp apps/desktop-gpui/target/debug/cap-gpui "$RUNNER_TEMP/build/cap-gpui"
+          cp "$(cat "$RUNNER_TEMP/test-binary")" "$RUNNER_TEMP/build/real-app-tests"
+          strip --strip-debug "$RUNNER_TEMP/build/cap-gpui" "$RUNNER_TEMP/build/real-app-tests"
+          cp -a target/native-deps/lib/. "$RUNNER_TEMP/build/libs/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: ${{ runner.temp }}/build
+          retention-days: 2
+
+  linux-camera:
+    needs: linux-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+          path: ${{ runner.temp }}/build
+      - uses: ./.github/actions/install-desktop-deps
+      - run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          if ! sudo modprobe videodev 2>/dev/null; then
+            sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)"
+            sudo modprobe videodev
+          fi
+          sudo apt-get install -y -qq "linux-headers-$(uname -r)" v4l2loopback-dkms xvfb x11-utils xdotool \
+            dbus ffmpeg pulseaudio pulseaudio-utils libasound2-plugins >/dev/null
+      - name: Camera-only cases
+        run: |
+          set -uo pipefail
+          chmod +x "$RUNNER_TEMP/build/cap-gpui" "$RUNNER_TEMP/build/real-app-tests"
+          sudo modprobe v4l2loopback video_nr=42 card_label="Cap Test Camera" exclusive_caps=1
+          sudo udevadm settle --timeout=10
+          sudo chmod 666 /dev/video42
+          ffmpeg -hide_banner -loglevel error -nostdin -re -f lavfi -i testsrc2=size=1280x720:rate=30 \
+            -pix_fmt yuyv422 -f v4l2 /dev/video42 >"$RUNNER_TEMP/feeder.log" 2>&1 &
+          pulse_dir=$(mktemp -d)
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
+            -L "module-native-protocol-unix socket=$pulse_dir/native auth-anonymous=1" \
+            -L "module-null-sink sink_name=cap_output" -L "module-always-sink"
+          export PULSE_SERVER="unix:$pulse_dir/native"
+          for _ in $(seq 40); do pactl info >/dev/null 2>&1 && break; sleep 0.25; done
+          pactl set-default-sink cap_output
+          Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+          sleep 1
+          DISPLAY=:78 xmessage -geometry 1920x1080+0+0 "A window to record" >/dev/null 2>&1 &
+          for t in real_app_camera_only_upload_deleted_during_retry_is_not_recreated \
+                   real_app_camera_only_instant_recording_uploads_once_and_verifies; do
+            env -u WAYLAND_DISPLAY DISPLAY=:78 XDG_SESSION_TYPE=x11 \
+              LD_LIBRARY_PATH="$RUNNER_TEMP/build/libs" \
+              CAP_GPUI_REAL_APP_BIN="$RUNNER_TEMP/build/cap-gpui" \
+              CAP_GPUI_REAL_APP_ARTIFACTS="$RUNNER_TEMP/real-app/$t" CAP_GPUI_REAL_APP_CAMERA=1 \
+              CAP_GPUI_AUTO_OVERLAY=window CAP_GPUI_AUTO_WINDOW=xmessage \
+              dbus-run-session -- "$RUNNER_TEMP/build/real-app-tests" --ignored --exact --test-threads=1 --nocapture \
+              "upload::real_app_tests::$t" > "$RUNNER_TEMP/$t.txt" 2>&1
+            echo "RESULT $t rc=$?"
+            grep -E "test result|panicked|assertion|left:|right:" "$RUNNER_TEMP/$t.txt" | head -20
+          done
+          for f in $(find "$RUNNER_TEMP/real-app" -name instant-upload.json); do echo "== $f"; cat "$f"; echo; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-camera-sandboxes
+          path: |
+            ${{ runner.temp }}/real-app
+            ${{ runner.temp }}/*.txt
+          retention-days: 3
+
+  macos-build:
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 60
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      TARGET: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: aarch64-apple-darwin
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: aarch64-apple-darwin
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+      - run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: aarch64-apple-darwin
+      - run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+      - name: Build and package
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target "$TARGET" --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --target "$TARGET" --bin cap-gpui --no-run --message-format=json \
+            | python3 -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          out="$RUNNER_TEMP/pkg"
+          mkdir -p "$out/bin" "$out/Frameworks"
+          cp "apps/desktop-gpui/target/$TARGET/debug/cap-gpui" "$out/bin/cap-gpui"
+          cp "$(cat "$RUNNER_TEMP/test-binary")" "$out/bin/real-app-tests"
+          cp -R target/Frameworks/Spacedrive.framework "$out/Frameworks/"
+          git rev-parse HEAD > "$out/commit.txt"
+          tar -czf "$RUNNER_TEMP/macos.tgz" -C "$out" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-build
+          path: ${{ runner.temp }}/macos.tgz
+          retention-days: 2
+
+  windows-build:
+    runs-on: blacksmith-8vcpu-windows-2025
+    timeout-minutes: 75
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: x86_64-pc-windows-msvc
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
+      - shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+      - shell: bash
+        run: |
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+      - name: Build and stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target x86_64-pc-windows-msvc --bin cap-gpui
+          cargo +1.95.0 test --manifest-path apps/desktop-gpui/Cargo.toml --locked --target x86_64-pc-windows-msvc --bin cap-gpui --no-run --message-format=json \
+            | python -c 'import json, sys
+          for line in sys.stdin:
+              m = json.loads(line)
+              if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["name"] == "cap-gpui" and m["profile"]["test"]:
+                  print(m["executable"])' > "$RUNNER_TEMP/test-binary"
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage/gpui-windows-shaders"
+          cp apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug/cap-gpui.exe "$stage/"
+          cp "$(cat "$RUNNER_TEMP/test-binary" | tr -d '\r')" "$stage/real-app-tests.exe"
+          zed="$(cd ../zed-cap && pwd -W)"
+          cp ../zed-cap/crates/gpui_windows/src/*.hlsl "$stage/gpui-windows-shaders/"
+          printf '%s' "$GITHUB_WORKSPACE" > "$stage/build-workspace.txt"
+          printf '%s' "$zed" > "$stage/build-zed.txt"
+          ls -la "$stage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: ${{ runner.temp }}/stage
+          retention-days: 2
+
+  windows-run:
+    needs: windows-build
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-build
+          path: ${{ runner.temp }}/app
+      - name: Put the build's source files back at its paths
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP\app"
+          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
+          New-Item -ItemType Directory -Force $debug | Out-Null
+          Copy-Item "$app\cap-gpui.exe" $debug
+          Copy-Item "$app\real-app-tests.exe" $debug
+          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
+          if ($workspace -ne $env:GITHUB_WORKSPACE) {
+            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
+            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
+            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
+          }
+          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
+          New-Item -ItemType Directory -Force $shaders | Out-Null
+          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
+      - shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+      - name: Virtual camera
+        shell: pwsh
+        run: |
+          $dll = "$env:RUNNER_TEMP\UnityCaptureFilter64.dll"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/schellingb/UnityCapture/master/Install/UnityCaptureFilter64.dll" -OutFile $dll
+          Get-FileHash $dll
+          regsvr32 /s $dll
+          Start-Sleep 2
+          Get-PnpDevice -Class Camera -ErrorAction SilentlyContinue | Format-Table -AutoSize
+          reg query "HKCR\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance" /s | Select-String -Pattern "FriendlyName"
+      - name: Real-app cases
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$(cygpath "$GITHUB_WORKSPACE/target/debug"):$PATH"
+          dbg="$GITHUB_WORKSPACE/apps/desktop-gpui/target/x86_64-pc-windows-msvc/debug"
+          for t in ${PROBE_TESTS}; do
+            CAP_GPUI_REAL_APP_BIN="$(cygpath -w "$dbg/cap-gpui.exe")" \
+              CAP_GPUI_REAL_APP_ARTIFACTS="$(cygpath -w "$RUNNER_TEMP/real-app/$t")" CAP_GPUI_REAL_APP_CAMERA=1 \
+              "$dbg/real-app-tests.exe" --ignored --exact --test-threads=1 --nocapture "upload::real_app_tests::$t" \
+              > "$RUNNER_TEMP/$t.txt" 2>&1
+            echo "RESULT $t rc=$?"
+            grep -E "test result|panicked|assertion|left:|right:" "$RUNNER_TEMP/$t.txt" | head -20
+          done
+          for f in $(find "$RUNNER_TEMP/real-app" -name instant-upload.json); do echo "== $f"; cat "$f"; echo; done
+        env:
+          PROBE_TESTS: >-
+            real_app_camera_only_upload_deleted_during_retry_is_not_recreated
+            real_app_camera_only_instant_recording_uploads_once_and_verifies
+            real_app_instant_recording_uploads_and_verifies
+            real_app_recovered_recording_uploads
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-sandboxes
+          path: |
+            ${{ runner.temp }}/real-app
+            ${{ runner.temp }}/*.txt
+          retention-days: 3
