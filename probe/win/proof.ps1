@@ -147,7 +147,7 @@ if ($Phases -match "signin") {
             Log ("forged deep link state='{0}' -> signed in as '{1}'" -f ($forged -replace '&state=', ''), (Auth $P))
         }
         $page = & curl.exe -s -H "Cookie: next-auth.session-token=$token" "https://cap.so/api/desktop/session/request?type=api_key&port=$port&platform=desktop&state=$state"
-        $m = [regex]::Match(($page -join "`n"), 'cap-desktop://signin\?[^"\\<]+')
+        $m = [regex]::Match(($page -join "`n"), 'cap-desktop://signin\?[^"<]+')
         if (-not $m.Success) { Log "FAIL cap.so page had no deep link" } else {
             $deep = $m.Value -replace '\\u0026', '&' -replace '&amp;', '&'
             $dq = [System.Web.HttpUtility]::ParseQueryString(([Uri]$deep).Query)
@@ -192,7 +192,7 @@ if ($Phases -match "start") {
         LogWindows "no-mic"
         $main = Windows (CapIds) | Where-Object { $_.W -lt 500 -and $_.H -gt 300 } | Select-Object -First 1
         if ($main) {
-            $x = $main.X + [int]($main.W / 2); $y = $main.Y + 256
+            $x = $main.X + [int]($main.W / 2); $y = $main.Y + 275
             Log "clicking Record without microphone at $x,$y"
             [Inp]::Click($x, $y)
         }
