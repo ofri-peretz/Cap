@@ -1,0 +1,32 @@
+diff --color -ru a/apps/desktop-gpui/calendar/src/google.rs b/apps/desktop-gpui/calendar/src/google.rs
+--- a/apps/desktop-gpui/calendar/src/google.rs	2026-11-27 09:09:22
++++ b/apps/desktop-gpui/calendar/src/google.rs	2026-11-27 09:09:22
+@@ -32,7 +32,11 @@
+ }
+ 
+ fn calendar_url(path: &[&str]) -> String {
+-    api_url(API, path)
++    // Scratch-only stand-in switch (PR 4564 sleep proof); never shipped.
++    match std::env::var("CAP_SCRATCH_CALENDAR_STAND_IN") {
++        Ok(base) if !base.is_empty() => api_url(&format!("{base}/calendar/v3"), path),
++        _ => api_url(API, path),
++    }
+ }
+ 
+ pub fn google_events_request(
+diff --color -ru a/apps/desktop-gpui/calendar/src/oauth.rs b/apps/desktop-gpui/calendar/src/oauth.rs
+--- a/apps/desktop-gpui/calendar/src/oauth.rs	2026-11-27 09:09:22
++++ b/apps/desktop-gpui/calendar/src/oauth.rs	2026-11-27 09:09:22
+@@ -68,6 +68,12 @@
+     }
+ 
+     pub fn token_endpoint(&self) -> String {
++        // Scratch-only stand-in switch (PR 4564 sleep proof); never shipped.
++        if let Ok(base) = std::env::var("CAP_SCRATCH_CALENDAR_STAND_IN")
++            && !base.is_empty()
++        {
++            return format!("{base}/token");
++        }
+         match self.provider {
+             OAuthProvider::Google => GOOGLE_TOKEN_URL.to_string(),
+             OAuthProvider::Microsoft => format!("{}/token", self.microsoft_base()),
