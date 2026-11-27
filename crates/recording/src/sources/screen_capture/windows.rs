@@ -438,7 +438,7 @@ impl ScreenCaptureConfig<Direct3DCapture> {
 
         if let Ok(true) = scap_direct3d::Settings::can_min_update_interval() {
             settings.min_update_interval =
-                Some(Duration::from_secs_f64(1.0 / self.config.fps as f64));
+                Some(Duration::from_secs_f64(0.5 / self.config.fps as f64));
         }
 
         settings.fps = Some(self.config.fps);
