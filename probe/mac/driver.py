@@ -21,7 +21,11 @@ def log(msg):
 
 
 def run(*args, **kw):
-    return subprocess.run(list(args), capture_output=True, text=True, timeout=kw.pop("timeout", 60), **kw)
+    try:
+        return subprocess.run(list(args), capture_output=True, text=True, timeout=kw.pop("timeout", 30), **kw)
+    except subprocess.TimeoutExpired:
+        log(f"timeout: {args[0]}")
+        return subprocess.CompletedProcess(args, 124, "", "")
 
 
 def shot(name):
@@ -164,7 +168,8 @@ def start_sign_in(d, tag):
     clicked = click_text(f"{tag}-1-settings", "Sign In", exact=True)
     log(f"{tag}: clicked {clicked!r}")
     port, state, platform = capture_request()
-    run("osascript", "-e", 'tell application "Safari" to if it is running then close (every tab of every window whose URL contains "47555")')
+    for browser in ("Safari", "Google Chrome", "Microsoft Edge"):
+        run("killall", browser)
     log(f"{tag}: browser opened session/request platform={platform} port={port} state_len={len(state or '')}")
     return port, state
 
