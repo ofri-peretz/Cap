@@ -1,0 +1,7 @@
+2026-11-27T09:21:14.944859Z  INFO cap_gpui::hotkeys: global hotkeys registered count=0
+2026-11-27T09:21:14.945032Z  INFO cap_gpui::menus: dock visibility synced hide_dock_icon=false panel_visible=false dock_visible=true show=true policy=-1
+2026-11-27T09:21:14.945206Z  INFO cap_gpui: main window opened number=2424964
+2026-11-27T09:21:14.952141Z  INFO cap_gpui::main_window: enumerated capture devices cameras=0 microphones=0 displays=1 windows=2
+2026-11-27T09:21:15.193477Z  WARN cap_recording::screenshot: screenshot: no physical hardware adapter, fast path disabled error=No physical hardware DXGI adapter available (all enumerated adapters were virtual or software)
+2026-11-27T09:21:16.953136Z ERROR cap_gpui::hotkeys: CAP_GPUI_AUTO_HOTKEY: unknown action key="startRecording"
+2026-11-27T09:21:17.953325Z  INFO cap_gpui::app_windows: launch render warmup finished fonts_ms=8.517999999999999 renderer_ms=None
