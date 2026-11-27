@@ -345,6 +345,7 @@ impl MakeCapturePipeline for screen_capture::Direct3DCapture {
                         disk_space_callback: None,
                         segment_tx: None,
                         finish_wait: Some(encoder_preferences.finish_wait()),
+                        offload_segment_bookkeeping: true,
                     })
                     .await
             }
@@ -397,6 +398,7 @@ impl MakeCapturePipeline for screen_capture::Direct3DCapture {
                 disk_space_callback: None,
                 segment_tx,
                 finish_wait: None,
+                offload_segment_bookkeeping: false,
             })
             .await
     }
