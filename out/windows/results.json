@@ -1,0 +1,163 @@
+{
+  "os": "Windows",
+  "flows": {
+    "idle60": {
+      "v062": [
+        {
+          "round": 0,
+          "threads_start": 19,
+          "thread_names": null,
+          "cpu_s_60": 0.016,
+          "ctx_switches_60": 4773,
+          "threads_end": 16,
+          "rss_mb_end": 69.5,
+          "rss_mb_drift": 0.0,
+          "remote_sockets": [],
+          "windows": [
+            "Cap",
+            "Update Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11,
+          "shot": "shots/idle60-v062.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 19,
+          "thread_names": null,
+          "cpu_s_60": 0.016,
+          "ctx_switches_60": 5372,
+          "threads_end": 16,
+          "rss_mb_end": 68.4,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap",
+            "Update Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11
+        },
+        {
+          "round": 2,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.016,
+          "ctx_switches_60": 5319,
+          "threads_end": 15,
+          "rss_mb_end": 69.4,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap",
+            "Update Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11
+        }
+      ],
+      "base": [
+        {
+          "round": 0,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5005,
+          "threads_end": 15,
+          "rss_mb_end": 67.8,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11,
+          "shot": "shots/idle60-base.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5122,
+          "threads_end": 15,
+          "rss_mb_end": 68.0,
+          "rss_mb_drift": 0.0,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11
+        },
+        {
+          "round": 2,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5255,
+          "threads_end": 16,
+          "rss_mb_end": 67.3,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 11
+        }
+      ],
+      "head": [
+        {
+          "round": 0,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5133,
+          "threads_end": 15,
+          "rss_mb_end": 69.5,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 12,
+          "shot": "shots/idle60-head.png"
+        },
+        {
+          "round": 1,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5184,
+          "threads_end": 15,
+          "rss_mb_end": 69.1,
+          "rss_mb_drift": -1.8,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 12
+        },
+        {
+          "round": 2,
+          "threads_start": 18,
+          "thread_names": null,
+          "cpu_s_60": 0.0,
+          "ctx_switches_60": 5194,
+          "threads_end": 15,
+          "rss_mb_end": 69.2,
+          "rss_mb_drift": 0.1,
+          "remote_sockets": [],
+          "windows": [
+            "Cap"
+          ],
+          "notes_log": [],
+          "log_lines": 12
+        }
+      ]
+    }
+  }
+}
