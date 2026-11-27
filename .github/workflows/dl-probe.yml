@@ -1,4 +1,4 @@
-name: Desktop link probe (Windows)
+name: Desktop link probe
 
 on:
   push:
@@ -9,134 +9,93 @@ permissions:
   actions: read
 
 jobs:
-  head:
-    runs-on: windows-2022
-    timeout-minutes: 40
+  macos:
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 75
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v4
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@1.95.0
         with:
-          name: picker-smoke-windows-app
-          path: ${{ runner.temp }}/app
-          run-id: 45975903058
-          github-token: ${{ github.token }}
+          targets: aarch64-apple-darwin
 
-      - name: Put the build's source files back at its paths
-        shell: pwsh
-        run: |
-          $app = "$env:RUNNER_TEMP\app"
-          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
-          New-Item -ItemType Directory -Force $debug | Out-Null
-          Copy-Item "$app\cap-gpui.exe" $debug
-          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
-          if ($workspace -ne $env:GITHUB_WORKSPACE) {
-            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
-            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
-            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
-          }
-          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
-          New-Item -ItemType Directory -Force $shaders | Out-Null
-          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
+      - uses: ./.github/actions/setup-rust-cache
+        with:
+          target: aarch64-apple-darwin
+          prefix-key: v1-rust-gpui
+          save-cache: "false"
+          workspaces: apps/desktop-gpui -> target
 
       - name: Run setup
         shell: bash
         run: node scripts/setup.js
         env:
-          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+          RUST_TARGET_TRIPLE: aarch64-apple-darwin
 
-      - name: Share
-        shell: pwsh
+      - name: Prepare GPUI dependency
+        shell: bash
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\share" | Out-Null
-          New-SmbShare -Name dlshare -Path "$env:RUNNER_TEMP\share" -FullAccess Everyone | Out-Null
-          Get-SmbShare dlshare
+          node scripts/sync-desktop-versions.mjs
+          ./scripts/prepare-gpui-dependency.sh
+
+      - name: Build the app
+        shell: bash
+        run: |
+          cargo +1.95.0 build --manifest-path apps/desktop-gpui/Cargo.toml --locked --target aarch64-apple-darwin --bin cap-gpui
+          bin="$GITHUB_WORKSPACE/apps/desktop-gpui/target/aarch64-apple-darwin/debug/cap-gpui"
+          app="$RUNNER_TEMP/CapDL.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$RUNNER_TEMP/ship"
+          cp "$bin" "$app/Contents/MacOS/cap-gpui"
+          cp "$bin" "$RUNNER_TEMP/ship/cap-gpui"
+          ln -sfn "$GITHUB_WORKSPACE/target/Frameworks/Spacedrive.framework" "$app/Contents/Frameworks/Spacedrive.framework"
+          cp probe/mac/Info.plist "$app/Contents/Info.plist"
+          codesign --force --sign - "$app/Contents/MacOS/cap-gpui"
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+          mkdir -p "$RUNNER_TEMP/tools"
+          swiftc -O -o "$RUNNER_TEMP/tools/ocrfind" probe/mac/ocrfind.swift
+          swiftc -O -o "$RUNNER_TEMP/tools/click" probe/mac/click.swift
+
+      - name: Upload app binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: dl-probe-macos-app
+          path: ${{ runner.temp }}/ship/cap-gpui
+          retention-days: 2
+
+      - name: Permissions
+        run: |
+          set -euo pipefail
+          db="/Library/Application Support/com.apple.TCC/TCC.db"
+          now=$(date +%s)
+          py=$(python3 -c 'import sys,os;print(os.path.realpath(sys.executable))')
+          for client in "$RUNNER_TEMP/CapDL.app/Contents/MacOS/cap-gpui" "$RUNNER_TEMP/tools/click" "$RUNNER_TEMP/tools/ocrfind" "$py" /bin/bash /bin/zsh /usr/bin/osascript /usr/sbin/screencapture /Users/runner/bin/Runner.Worker /Users/runner/bin/Runner.Listener; do
+            for service in kTCCServiceScreenCapture kTCCServiceAccessibility kTCCServicePostEvent; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags,last_modified) VALUES ('$service','$client',1,2,4,1,'UNUSED',0,$now);"
+            done
+          done
+          sudo killall tccd || true
+          sleep 2
 
       - name: Probe
-        shell: pwsh
+        shell: bash
         env:
           DL_PROOF_SESSION: ${{ secrets.DL_PROOF_SESSION }}
-          DL_PROOF_USER: crh3z4apcjda9wq
-          DL_PROOF_WINDOW: Untitled - Notepad
         run: |
-          Add-Type -AssemblyName System.Web
-          $env:PATH = "$env:GITHUB_WORKSPACE\target\debug;$env:PATH"
-          Start-Process notepad.exe
-          Start-Sleep 3
-          & "$env:GITHUB_WORKSPACE\probe\win\proof.ps1" -App "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug\cap-gpui.exe" -Out "$env:RUNNER_TEMP\dlp" -Phases signin,start,editor
+          caffeinate -u -t 2
+          printf '%s' "$DL_PROOF_SESSION" > "$RUNNER_TEMP/token"
+          export DL_APP="$RUNNER_TEMP/CapDL.app" DL_TOOLS="$RUNNER_TEMP/tools" DL_TOKEN_FILE="$RUNNER_TEMP/token"
+          python3 probe/mac/driver.py "$RUNNER_TEMP/dlp" signin,start,editor
+          rm -f "$RUNNER_TEMP/token"
 
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dl-probe-windows-head
+          name: dl-probe-macos
           path: |
             ${{ runner.temp }}/dlp/*.png
             ${{ runner.temp }}/dlp/*.txt
-          retention-days: 3
-
-  base:
-    runs-on: windows-2022
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: picker-smoke-windows-app
-          path: ${{ runner.temp }}/app
-          run-id: 45933133764
-          github-token: ${{ github.token }}
-
-      - name: Put the build's source files back at its paths
-        shell: pwsh
-        run: |
-          $app = "$env:RUNNER_TEMP\app"
-          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
-          New-Item -ItemType Directory -Force $debug | Out-Null
-          Copy-Item "$app\cap-gpui.exe" $debug
-          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
-          if ($workspace -ne $env:GITHUB_WORKSPACE) {
-            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
-            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
-            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
-          }
-          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
-          New-Item -ItemType Directory -Force $shaders | Out-Null
-          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
-
-      - name: Run setup
-        shell: bash
-        run: node scripts/setup.js
-        env:
-          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
-
-      - name: Share
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\share" | Out-Null
-          New-SmbShare -Name dlshare -Path "$env:RUNNER_TEMP\share" -FullAccess Everyone | Out-Null
-          Get-SmbShare dlshare
-
-      - name: Probe
-        shell: pwsh
-        env:
-          DL_PROOF_USER: crh3z4apcjda9wq
-          DL_PROOF_WINDOW: Untitled - Notepad
-        run: |
-          Add-Type -AssemblyName System.Web
-          $env:PATH = "$env:GITHUB_WORKSPACE\target\debug;$env:PATH"
-          Start-Process notepad.exe
-          Start-Sleep 3
-          & "$env:GITHUB_WORKSPACE\probe\win\proof.ps1" -App "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug\cap-gpui.exe" -Out "$env:RUNNER_TEMP\dlp" -Phases start,editor
-
-      - name: Upload
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dl-probe-windows-base
-          path: |
-            ${{ runner.temp }}/dlp/*.png
-            ${{ runner.temp }}/dlp/*.txt
-          retention-days: 3
-
+          retention-days: 2

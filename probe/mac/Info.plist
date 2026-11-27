@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>so.cap.desktop.dlprobe</string>
+	<key>CFBundleName</key><string>CapDL</string>
+	<key>CFBundleExecutable</key><string>cap-gpui</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.6.4</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>so.cap.desktop.dlprobe</string>
+		<key>CFBundleURLSchemes</key><array><string>cap-desktop</string></array>
+	</dict></array>
+</dict>
+</plist>
