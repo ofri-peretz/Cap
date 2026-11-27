@@ -1,0 +1,218 @@
+{
+  "os": "Linux",
+  "flows": {
+    "devices": {
+      "v062": [
+        {
+          "kind": "camera",
+          "mode": "studio",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-studio-unplugged-v062.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-studio-replugged-v062.png",
+          "stop_seen": true,
+          "stop_to_complete_s": 4.97,
+          "device_log": [
+            "2026-11-27T09:15:55.906682Z  INFO cap_gpui::app_sounds::recording_start_sound::fallback: Recording start cue playing",
+            "2026-11-27T09:15:56.546414Z  INFO cap_gpui::app_sounds::recording_start_sound::fallback: Recording start cue finished played_back_after_ms=639"
+          ],
+          "log_errors": [],
+          "status": {
+            "status": "Complete"
+          },
+          "media": {
+            "content/segments/segment-0/camera.mp4": {
+              "duration": 59.044922,
+              "streams": [
+                [
+                  "video",
+                  "59.044922",
+                  "10930"
+                ]
+              ],
+              "decodes": true
+            },
+            "content/segments/segment-0/display.mp4": {
+              "duration": 59.468778,
+              "streams": [
+                [
+                  "video",
+                  "59.468778",
+                  "1784"
+                ]
+              ],
+              "decodes": true
+            }
+          }
+        },
+        {
+          "kind": "camera",
+          "mode": "instant",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-instant-unplugged-v062.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-instant-replugged-v062.png",
+          "stop_seen": true,
+          "device_log": [],
+          "log_errors": []
+        }
+      ],
+      "base": [
+        {
+          "kind": "camera",
+          "mode": "studio",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-studio-unplugged-base.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-studio-replugged-base.png",
+          "stop_seen": true,
+          "stop_to_complete_s": 4.37,
+          "device_log": [
+            "2026-11-27T09:17:31.769452Z  INFO cap_gpui::app_sounds::recording_start_sound::fallback: Recording start cue playing"
+          ],
+          "log_errors": [],
+          "status": {
+            "status": "Complete"
+          },
+          "media": {
+            "content/segments/segment-0/camera.mp4": {
+              "duration": 58.707111,
+              "streams": [
+                [
+                  "video",
+                  "58.707111",
+                  "9120"
+                ]
+              ],
+              "decodes": true
+            },
+            "content/segments/segment-0/display.mp4": {
+              "duration": 59.164567,
+              "streams": [
+                [
+                  "video",
+                  "59.164567",
+                  "1775"
+                ]
+              ],
+              "decodes": true
+            }
+          }
+        },
+        {
+          "kind": "camera",
+          "mode": "instant",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-instant-unplugged-base.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-instant-replugged-base.png",
+          "stop_seen": true,
+          "device_log": [],
+          "log_errors": []
+        }
+      ],
+      "head": [
+        {
+          "kind": "camera",
+          "mode": "studio",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-studio-unplugged-head.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-studio-replugged-head.png",
+          "stop_seen": true,
+          "stop_to_complete_s": 4.35,
+          "device_log": [
+            "2026-11-27T09:19:01.960766Z  INFO cap_gpui::app_sounds::recording_start_sound::fallback: Recording start cue playing"
+          ],
+          "log_errors": [],
+          "status": {
+            "status": "Complete"
+          },
+          "media": {
+            "content/segments/segment-0/camera.mp4": {
+              "duration": 59.008044,
+              "streams": [
+                [
+                  "video",
+                  "59.008044",
+                  "12128"
+                ]
+              ],
+              "decodes": true
+            },
+            "content/segments/segment-0/display.mp4": {
+              "duration": 59.261178,
+              "streams": [
+                [
+                  "video",
+                  "59.261178",
+                  "1778"
+                ]
+              ],
+              "decodes": true
+            }
+          }
+        },
+        {
+          "kind": "camera",
+          "mode": "instant",
+          "round": 0,
+          "started": true,
+          "unplug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_unplugged": "shots/dev-camera-instant-unplugged-head.png",
+          "replug": {
+            "rc": 0,
+            "out": ""
+          },
+          "shot_replugged": "shots/dev-camera-instant-replugged-head.png",
+          "stop_seen": true,
+          "device_log": [],
+          "log_errors": []
+        }
+      ]
+    }
+  }
+}
