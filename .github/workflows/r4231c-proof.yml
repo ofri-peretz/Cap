@@ -1,0 +1,154 @@
+name: Scratch r4231c proof
+
+on:
+  push:
+    branches:
+      - "ci/r4231c-proof*"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  proof:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [blacksmith-6vcpu-macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: ci-r4231c
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-macos-base
+          run-id: 45968954173
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/a-base
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-macos-head
+          run-id: 45972484807
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/a-head
+      - name: Unpack base and head
+        run: |
+          set -euo pipefail
+          W=$RUNNER_TEMP/w; mkdir -p $W/bin $W/stim $W/runs; echo "W=$W" >> $GITHUB_ENV
+          for arm in base head; do
+            mkdir -p $W/u-$arm && tar -xzf $RUNNER_TEMP/a-$arm/macos-$arm.tgz -C $W/u-$arm
+            d=$(ls -d $W/u-$arm/*/)
+            mkdir -p $W/bin/$arm/x
+            mv $d/cap-gpui $d/cap $W/bin/$arm/x/
+            mv $d/Frameworks $W/bin/$arm/Frameworks
+            python3 ci-r4231c/fixlinks.py $W/bin/$arm/Frameworks
+            echo "$arm $(cat $d/head.sha)"
+          done
+      - name: Devices (BlackHole, Hex hidden sink), tools, permissions without System Audio
+        run: |
+          set -euo pipefail
+          sw_vers
+          sudo pmset -a displaysleep 0 sleep 0 disksleep 0 || true
+          caffeinate -u -t 2 || true
+          nohup caffeinate -dimsu > /dev/null 2>&1 &
+          brew install --cask blackhole-2ch blackhole-16ch blackhole-64ch
+          brew install ffmpeg
+          mkdir -p $RUNNER_TEMP/hex && curl -sL -o $RUNNER_TEMP/hex/hex.zip https://github.com/anomalyco/hex/releases/download/v3.5.1/hex-3.5.1-macos-arm64.zip
+          shasum -a 256 $RUNNER_TEMP/hex/hex.zip
+          ditto -x -k $RUNNER_TEMP/hex/hex.zip $RUNNER_TEMP/hex/x
+          sudo ditto $RUNNER_TEMP/hex/x/Hex.app/Contents/Library/HexMicrophone.driver /Library/Audio/Plug-Ins/HAL/HexMicrophone.driver
+          sudo chown -R root:wheel /Library/Audio/Plug-Ins/HAL/HexMicrophone.driver
+          sudo killall coreaudiod || true
+          sleep 10
+          osascript -e 'set volume alert volume 0' || true
+          defaults write -g com.apple.sound.uiaudio.enabled -int 0
+          K=ci-r4231c
+          for t in audiodev procs2 alldevs; do swiftc -O $K/$t.swift -o $W/bin/$t; done
+          swiftc -O $K/tonegen2.swift -o $W/tonegen2
+          for A in Player HexWriter BHWriter; do
+            mkdir -p $W/stim/$A.app/Contents/MacOS
+            cp $W/tonegen2 $W/stim/$A.app/Contents/MacOS/$A
+            id=so.cap.r4231.$(echo $A | tr A-Z a-z)
+            printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleExecutable</key><string>%s</string><key>CFBundleIdentifier</key><string>%s</string><key>CFBundleName</key><string>%s</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>\n' $A $id $A > $W/stim/$A.app/Contents/Info.plist
+            codesign -s - --force $W/stim/$A.app
+          done
+          cp $K/*.py $W/
+          python3 -m venv $W/venv && $W/venv/bin/pip -q install numpy
+          $W/bin/alldevs | tee $W/runs/devices.txt
+          grep -q "anomaly.hex.microphone.sink.*hidden=1" $W/runs/devices.txt || { sleep 10; sudo killall coreaudiod || true; sleep 10; $W/bin/alldevs | tee $W/runs/devices.txt; }
+          grep -q "anomaly.hex.microphone.sink.*virt.*hidden=1" $W/runs/devices.txt
+          $W/bin/audiodev set-output "BlackHole 2ch"
+          $W/bin/audiodev set-input "BlackHole 16ch"
+          db="/Library/Application Support/com.apple.TCC/TCC.db"
+          user_db="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+          approvals="$HOME/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+          mkdir -p "$(dirname "$approvals")"
+          now=$(date +%s)
+          until=$(date -u -v+1y '+%a %b %d %H:%M:%S GMT %Y')
+          {
+            echo $W/bin/base/x/cap-gpui; echo $W/bin/head/x/cap-gpui
+            realpath "$(command -v python3)"; echo $W/venv/bin/python3
+            p=$$
+            while [ "$p" -gt 1 ]; do ps -o comm= -p "$p"; p=$(ps -o ppid= -p "$p" | tr -d ' '); done
+          } | sort -u | grep '^/' | while read -r client; do
+            for service in kTCCServiceScreenCapture kTCCServiceMicrophone; do
+              row="INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags,last_modified) VALUES ('$service','$client',1,2,4,1,'UNUSED',0,$now);"
+              sudo sqlite3 "$db" "$row"
+              sqlite3 "$user_db" "$row"
+            done
+            /usr/libexec/PlistBuddy -c "Add :$client date $until" "$approvals" >/dev/null 2>&1 || true
+          done
+          killall tccd || true
+          sudo killall tccd || true
+          sleep 2
+          echo "System Audio Recording (kTCCServiceAudioCapture) rows:"
+          { sudo sqlite3 "$db" "select client from access where service='kTCCServiceAudioCapture'"; sqlite3 "$user_db" "select client from access where service='kTCCServiceAudioCapture'"; } | tee $W/runs/audiocapture-grants.txt
+          if [ ! -s $W/runs/audiocapture-grants.txt ]; then echo "none" | tee $W/runs/audiocapture-grants.txt; fi
+      - name: Cap recordings, base vs head interleaved
+        run: |
+          python3 - <<PYEOF
+          import json, os
+          W = os.environ["W"]
+          stims = [{"app": "Player", "device": "default", "freq": 440},
+                   {"app": "Player", "device": "BlackHole 64ch", "freq": 660},
+                   {"app": "HexWriter", "device": "uid:anomaly.hex.microphone.sink", "freq": 1000, "layout": "winoff"},
+                   {"app": "BHWriter", "device": "BlackHole 16ch", "freq": 1500, "layout": "bluewinoff"}]
+          def c(name, mode, mic, **kw):
+              d = {"name": name, "mode": mode, "mic": mic, "sysaudio": True}; d.update(kw); return d
+          cfg = {"out": f"{W}/runs/ab", "audiodev": f"{W}/bin/audiodev", "default_out": "BlackHole 2ch",
+                 "default_in": "BlackHole 16ch", "server": "http://127.0.0.1:47124", "secs": 8, "pairs": 3, "gap": 2,
+                 "order": ["base", "head"], "shot_at": 6, "procs": f"{W}/bin/procs2", "stims": stims, "stim_settle": 4,
+                 "arms": {a: {"app": f"{W}/bin/{a}/x/cap-gpui", "cli": f"{W}/bin/{a}/x/cap"} for a in ("base", "head")},
+                 "cases": [c("studio_micoff", "studio", False, export=True),
+                           c("studio_micon_hexmic", "studio", True, default_in="Hex Microphone"),
+                           c("instant_micoff", "instant", False),
+                           c("studio_micoff_showwin", "studio", False,
+                             stims=[x if x["app"] != "HexWriter" else dict(x, layout="winoff2show") for x in stims])]}
+          json.dump(cfg, open(f"{W}/cfg.json", "w"), indent=1)
+          PYEOF
+          python3 $W/mockcap.py 47124 $W/runs/mock.log &
+          STIM=$W/stim python3 $W/r.py record $W/cfg.json || true
+          cat $W/runs/ab/progress.log
+          TONES_PY=$W/venv/bin/python python3 $W/summ.py $W/runs/ab > $W/runs/summ.txt || true
+          python3 $W/sum2.py $W/runs/ab | tee $W/runs/summary.txt
+          { echo '```'; sw_vers; cat $W/runs/audiocapture-grants.txt; cat $W/runs/summary.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r4231c-proof-${{ matrix.runner }}
+          path: |
+            ${{ env.W }}/runs/*.txt
+            ${{ env.W }}/runs/ab/progress.log
+            ${{ env.W }}/runs/ab/*/*/rec.json
+            ${{ env.W }}/runs/ab/*/*/tones.json
+            ${{ env.W }}/runs/ab/*/*/app.log
+            ${{ env.W }}/runs/ab/*/*/frame.png
+            ${{ env.W }}/runs/ab/*/*/frame7.png
+            ${{ env.W }}/runs/ab/*/*/shot.png
+            ${{ env.W }}/runs/ab/*/*/procs.txt
+          retention-days: 5
