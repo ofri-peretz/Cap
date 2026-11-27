@@ -1,0 +1,676 @@
+{
+  "os": "Darwin",
+  "flows": {
+    "exportab_source": {
+      "v062": [
+        {
+          "wall_s": 20,
+          "paused_s": 6,
+          "started": true,
+          "recording_resources": {
+            "samples": 17,
+            "cpu_mean_pct": 0.9,
+            "cpu_p95_pct": 1.9,
+            "rss_mean_mb": 103.8,
+            "rss_peak_mb": 104.2,
+            "rss_end_mb": 104.2
+          },
+          "finished": false,
+          "log_errors": [],
+          "project": "/var/folders/pm/cmklcsfj60nd7nfc79g8xmbc0000gn/T/rc064-2jkoz6vz/exab-src-v062/recordings/Apple Virtual (Display) 2026-11-27 09.39 AM.cap",
+          "status": {
+            "status": "Complete"
+          },
+          "local_media": {
+            "content/segments/segment-0/display.mp4": {
+              "duration": 6.569589,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 1920,
+                  "height": 1200,
+                  "start_time": "0.000000",
+                  "duration": "6.569589",
+                  "nb_frames": "41"
+                }
+              ],
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            },
+            "content/segments/segment-1/display.mp4": {
+              "duration": 6.9545,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 1920,
+                  "height": 1200,
+                  "start_time": "0.000000",
+                  "duration": "6.954500",
+                  "nb_frames": "6"
+                }
+              ],
+              "decodes": {
+                "ok": true,
+                "errors": [
+                  "[null @ 0x126606f90] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 17 >= 17"
+                ]
+              }
+            },
+            "content/segments/segment-0/audio-input.m4a": {
+              "duration": 6.613333,
+              "streams": [
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 1,
+                  "start_time": "0.000000",
+                  "duration": "6.613333",
+                  "nb_frames": "310"
+                }
+              ],
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            },
+            "content/segments/segment-1/audio-input.m4a": {
+              "duration": 7.04,
+              "streams": [
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 1,
+                  "start_time": "0.000000",
+                  "duration": "7.040000",
+                  "nb_frames": "330"
+                }
+              ],
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    "exportab": {
+      "v062": [
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.15192262499999742,
+          "export_s": 7.05,
+          "playback_log": [
+            "2026-11-27T09:42:23.234282Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:42:23.234374Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:42:25.244051Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.2\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:27.247444Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.9\" total_rendered=239 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=238 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:28.243484Z  INFO cap_gpui::editor_window: playback fps=59.5 frames=298 dropped=0 (rendered=298 rendered_fps=59.5 paints=296 convert_avg=0us over 5.01s painted_frames=296 paint_submitted_fps=59.1)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 0,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.15843208300003653,
+          "export_s": 6.95,
+          "playback_log": [
+            "2026-11-27T09:43:37.339639Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:43:37.339882Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:43:39.343505Z  INFO cap_editor::playback: Playback stats effective_fps=\"58.9\" total_rendered=118 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=117 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:41.345801Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.9\" total_rendered=238 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=237 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:42.342936Z  INFO cap_gpui::editor_window: playback fps=59.4 frames=297 dropped=0 (rendered=297 rendered_fps=59.4 paints=296 convert_avg=0us over 5.00s painted_frames=296 paint_submitted_fps=59.2)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 1,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.16834612500002777,
+          "export_s": 6.85,
+          "playback_log": [
+            "2026-11-27T09:44:06.835594Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:44:06.835704Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:44:08.844955Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.2\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:10.862576Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.0\" total_rendered=240 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=239 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:11.859537Z  INFO cap_gpui::editor_window: playback fps=59.3 frames=298 dropped=0 (rendered=299 rendered_fps=59.5 paints=297 convert_avg=0us over 5.02s painted_frames=297 paint_submitted_fps=59.1)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 2,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.11582924999999022,
+          "export_s": 6.83,
+          "playback_log": [
+            "2026-11-27T09:44:36.263283Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:44:36.263380Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:44:38.276271Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.1\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:40.289361Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.1\" total_rendered=240 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=239 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:41.291902Z  INFO cap_gpui::editor_window: playback fps=59.3 frames=298 dropped=0 (rendered=299 rendered_fps=59.5 paints=274 convert_avg=0us over 5.03s painted_frames=274 paint_submitted_fps=54.5)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 3,
+          "preset": "4K",
+          "bytes": 838361
+        }
+      ],
+      "base": [
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.15880600000002687,
+          "export_s": 6.94,
+          "playback_log": [
+            "2026-11-27T09:42:38.248589Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:42:38.248661Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:42:40.260604Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.2\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:42.260928Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.0\" total_rendered=239 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=238 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:43.258567Z  INFO cap_gpui::editor_window: playback fps=59.5 frames=298 dropped=0 (rendered=298 rendered_fps=59.5 paints=297 convert_avg=0us over 5.01s painted_frames=297 paint_submitted_fps=59.3)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 0,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.16161041600003045,
+          "export_s": 6.94,
+          "playback_log": [
+            "2026-11-27T09:43:07.974096Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:43:07.974273Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:43:09.983027Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.2\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:11.984836Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.9\" total_rendered=239 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=238 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:12.990583Z  INFO cap_gpui::editor_window: playback fps=59.4 frames=298 dropped=0 (rendered=299 rendered_fps=59.6 paints=297 convert_avg=0us over 5.02s painted_frames=297 paint_submitted_fps=59.2)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 1,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.18083749999999554,
+          "export_s": 6.8,
+          "playback_log": [
+            "2026-11-27T09:44:21.565174Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:44:21.565266Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:44:23.572511Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.3\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:25.576534Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.9\" total_rendered=239 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=238 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:26.593320Z  INFO cap_gpui::editor_window: playback fps=59.3 frames=298 dropped=0 (rendered=299 rendered_fps=59.5 paints=295 convert_avg=0us over 5.03s painted_frames=295 paint_submitted_fps=58.7)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 2,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.1937197089999927,
+          "export_s": 6.79,
+          "playback_log": [
+            "2026-11-27T09:44:51.075404Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:44:51.075495Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:44:53.082131Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.3\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:55.087576Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.8\" total_rendered=239 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=238 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:44:56.089933Z  INFO cap_gpui::editor_window: playback fps=59.4 frames=298 dropped=0 (rendered=298 rendered_fps=59.4 paints=207 convert_avg=0us over 5.01s painted_frames=207 paint_submitted_fps=41.3)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 3,
+          "preset": "4K",
+          "bytes": 838361
+        }
+      ],
+      "head": [
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.16067395800001805,
+          "export_s": 6.79,
+          "playback_log": [
+            "2026-11-27T09:42:53.259049Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:42:53.259138Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:42:55.276439Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.0\" total_rendered=119 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=118 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:57.289895Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.1\" total_rendered=240 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=239 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:42:58.276494Z  INFO cap_gpui::editor_window: playback fps=59.2 frames=297 dropped=0 (rendered=298 rendered_fps=59.4 paints=296 convert_avg=0us over 5.02s painted_frames=296 paint_submitted_fps=59.0)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 0,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.11014058400002114,
+          "export_s": 6.72,
+          "playback_log": [
+            "2026-11-27T09:43:22.685932Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:43:22.686153Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:43:24.700083Z  INFO cap_editor::playback: Playback stats effective_fps=\"58.6\" total_rendered=118 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=117 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:26.703514Z  INFO cap_editor::playback: Playback stats effective_fps=\"59.9\" total_rendered=238 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=237 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:27.706491Z  INFO cap_gpui::editor_window: playback fps=59.2 frames=297 dropped=0 (rendered=298 rendered_fps=59.4 paints=290 convert_avg=0us over 5.02s painted_frames=290 paint_submitted_fps=57.8)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 1,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.11281524999998283,
+          "export_s": 6.94,
+          "playback_log": [
+            "2026-11-27T09:43:52.019145Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:43:52.019423Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:43:54.026391Z  INFO cap_editor::playback: Playback stats effective_fps=\"58.3\" total_rendered=117 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=116 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:56.027659Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.0\" total_rendered=237 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=236 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:43:57.026309Z  INFO cap_gpui::editor_window: playback fps=59.1 frames=296 dropped=0 (rendered=296 rendered_fps=59.1 paints=294 convert_avg=0us over 5.01s painted_frames=294 paint_submitted_fps=58.7)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 2,
+          "preset": "4K",
+          "bytes": 838361
+        },
+        {
+          "kind": "mp4",
+          "editor_window_s": 0.12045499999999265,
+          "export_s": 6.93,
+          "playback_log": [
+            "2026-11-27T09:45:05.672692Z  INFO cap_gpui::app_windows: auto playback focus active=true",
+            "2026-11-27T09:45:05.672947Z  INFO cap_gpui::app_windows: auto playback: playing secs=5.0",
+            "2026-11-27T09:45:07.676084Z  INFO cap_editor::playback: Playback stats effective_fps=\"58.4\" total_rendered=117 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=116 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:45:09.693088Z  INFO cap_editor::playback: Playback stats effective_fps=\"60.0\" total_rendered=238 total_skipped=0 starved=0 cache_hits=0 prefetch_hits=237 sync_decodes=0 prefetch_buffer=37 prefetch_limit=38",
+            "2026-11-27T09:45:10.692436Z  INFO cap_gpui::editor_window: playback fps=59.0 frames=296 dropped=0 (rendered=297 rendered_fps=59.2 paints=295 convert_avg=0us over 5.02s painted_frames=295 paint_submitted_fps=58.8)"
+          ],
+          "hover_log": [],
+          "log_errors": [],
+          "outputs": {
+            "mp4.mp4": {
+              "duration": 13.533333,
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video",
+                  "width": 3456,
+                  "height": 2160,
+                  "start_time": "0.000000",
+                  "duration": "13.533333",
+                  "nb_frames": "812"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio",
+                  "sample_rate": "48000",
+                  "channels": 2,
+                  "start_time": "0.000000",
+                  "duration": "13.525000",
+                  "nb_frames": "637"
+                }
+              ],
+              "av_start_offset_ms": 0.0,
+              "decodes": {
+                "ok": true,
+                "errors": []
+              }
+            }
+          },
+          "round": 3,
+          "preset": "4K",
+          "bytes": 838361
+        }
+      ]
+    }
+  }
+}
