@@ -1,0 +1,69 @@
+name: Desktop link probe (Windows)
+
+on:
+  push:
+    branches: [probe/dl-win]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: picker-smoke-windows-app
+          path: ${{ runner.temp }}/app
+          run-id: 45972889599
+          github-token: ${{ github.token }}
+
+      - name: Put the build's source files back at its paths
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP\app"
+          $debug = "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug"
+          New-Item -ItemType Directory -Force $debug | Out-Null
+          Copy-Item "$app\cap-gpui.exe" $debug
+          $workspace = (Get-Content "$app\build-workspace.txt" -Raw).Trim()
+          if ($workspace -ne $env:GITHUB_WORKSPACE) {
+            New-Item -ItemType Directory -Force (Split-Path $workspace) | Out-Null
+            cmd /c mklink /J "$workspace" "$env:GITHUB_WORKSPACE"
+            if ($LASTEXITCODE -ne 0) { throw "mklink failed" }
+          }
+          $shaders = Join-Path (Get-Content "$app\build-zed.txt" -Raw).Trim() "crates\gpui_windows\src"
+          New-Item -ItemType Directory -Force $shaders | Out-Null
+          Copy-Item "$app\gpui-windows-shaders\*.hlsl" $shaders
+
+      - name: Run setup
+        shell: bash
+        run: node scripts/setup.js
+        env:
+          RUST_TARGET_TRIPLE: x86_64-pc-windows-msvc
+
+      - name: Probe
+        shell: pwsh
+        env:
+          DL_PROOF_SESSION: ${{ secrets.DL_PROOF_SESSION }}
+          DL_PROOF_USER: crh3z4apcjda9wq
+          DL_PROOF_WINDOW: Untitled - Notepad
+        run: |
+          Add-Type -AssemblyName System.Web
+          $env:PATH = "$env:GITHUB_WORKSPACE\target\debug;$env:PATH"
+          Start-Process notepad.exe
+          Start-Sleep 3
+          & "$env:GITHUB_WORKSPACE\probe\win\proof.ps1" -App "$env:GITHUB_WORKSPACE\apps\desktop-gpui\target\x86_64-pc-windows-msvc\debug\cap-gpui.exe" -Out "$env:RUNNER_TEMP\dlp"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dl-probe-windows
+          path: |
+            ${{ runner.temp }}/dlp/*.png
+            ${{ runner.temp }}/dlp/*.txt
+          retention-days: 3
